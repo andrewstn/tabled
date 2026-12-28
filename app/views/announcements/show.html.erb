@@ -37,7 +37,7 @@
     <div class="mt-6 whitespace-pre-line text-base leading-8 text-ink"><%= @announcement.body %></div>
   </section>
 
-  <% if @announcement_policy.update? && @announcement.announcement_deliveries.any? %>
+  <% if @announcement_policy.manage? && @announcement.announcement_deliveries.any? %>
     <section class="workspace-section border-t border-rule" aria-labelledby="email-delivery">
       <div class="workspace-section-heading">
         <h2 id="email-delivery" class="text-lg font-semibold">Email delivery</h2>

@@ -50,7 +50,7 @@
       <% end %>
     </header>
 
-    <% if public_demo_mode? && authenticated? && current_user.demo_account? %>
+    <% if public_demo_mode? %>
       <div class="border-b border-amber/50 bg-amber-pale/45">
         <div class="mx-auto max-w-6xl px-5 py-3 text-sm leading-6 text-ink-soft">
           <strong class="text-ink">Public demo mode:</strong>
