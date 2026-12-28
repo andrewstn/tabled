@@ -5,7 +5,7 @@ class PublicDemoModeTest < ActionDispatch::IntegrationTest
     @previous_public_demo = ENV["TABLED_PUBLIC_DEMO"]
     ENV["TABLED_PUBLIC_DEMO"] = "true"
     users(:owner).update!(demo_account: true)
-    sign_in_as(users(:owner))
+    post demo_session_path
   end
 
   teardown do
@@ -64,11 +64,5 @@ class PublicDemoModeTest < ActionDispatch::IntegrationTest
         }
       }
     end
-  end
-
-  private
-
-  def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password1234" }
   end
 end

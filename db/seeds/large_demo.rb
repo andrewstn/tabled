@@ -2,8 +2,6 @@ if Rails.env.production? && ENV["ALLOW_LARGE_DEMO_SEED"] != "true"
   raise "Large demo seed is disabled in production. Set ALLOW_LARGE_DEMO_SEED=true only if you intentionally want large demo data there."
 end
 
-PASSWORD = "tabled-demo-password"
-
 FIRST_NAMES = %w[
   Alex Avery Bailey Cameron Casey Dakota Drew Eden Emery Finley Harper Hayden
   Jamie Jordan Jules Kai Kennedy Logan Morgan Parker Quinn Reese Riley Rowan
@@ -22,7 +20,7 @@ def large_demo_user(index)
   email = "#{first_name}.#{last_name}.#{format('%03d', index)}@example.edu".downcase
   user = User.find_or_initialize_by(email_address: email)
   user.name = "#{first_name} #{last_name}"
-  user.password = PASSWORD
+  user.password = SecureRandom.hex(24)
   user.demo_account = true
   user.save!
   user
@@ -261,4 +259,4 @@ organizations.values.each do |organization|
 end
 
 puts "Seeded large campus demo data: #{Organization.where(slug: organizations.keys).count} organizations, #{users.size} users, #{main_organization.memberships.count} Buckeye Film Society members."
-puts "Sign in with any seeded campus user, for example avery.adams.001@example.edu / #{PASSWORD}."
+puts "Choose Enter demo workspace on the sign-in page to explore Buckeye Film Society."

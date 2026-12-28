@@ -61,10 +61,7 @@ bin/dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The default seed creates a Buckeye Film Society demo workspace. Sign in with:
-
-- Email: `demo-owner@example.test`
-- Password: `tabled-demo-password`
+The default seed creates a Buckeye Film Society demo workspace. Choose **Enter demo workspace** on the sign-in page to open it directly. The button appears when the active workspace has an owner marked as a demo account. Demo accounts cannot sign in through the member password form, even if they still have an old shared password.
 
 Development email delivery is file-based; messages are written under `tmp/mails`.
 
