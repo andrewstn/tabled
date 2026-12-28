@@ -1,6 +1,25 @@
 require "test_helper"
 
 class EventsControllerTest < ActionDispatch::IntegrationTest
+  test "distinguishes an empty calendar from past gatherings without roll calls" do
+    club = organizations(:film_society)
+    club.events.destroy_all
+    sign_in_as(users(:member))
+
+    get organization_events_path(club)
+    assert_select "p", text: "No gatherings yet."
+
+    event = club.events.create!(created_by: users(:owner), title: "Past meeting", starts_at: 2.months.ago)
+    get organization_events_path(club)
+    assert_select "p", text: "No gatherings yet.", count: 0
+    assert_select "p", text: "No upcoming gatherings."
+    assert_select "h3 a[href=?]", organization_event_path(club, event), text: event.title
+
+    get organization_path(club)
+    assert_select ".gatherings p", text: "No upcoming gatherings."
+    assert_select ".attention p", text: "Nothing needs follow-up right now."
+  end
+
   test "organization member can view upcoming and past gatherings" do
     sign_in_as(users(:member))
 

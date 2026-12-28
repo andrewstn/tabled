@@ -89,7 +89,10 @@
                     <legend class="text-sm font-bold">Mark attendance</legend>
                     <div class="mark-options">
                       <% AttendanceRecord::STATUSES.each do |status| %>
-                        <%= form.button status.humanize, name: "attendance_record[status]", value: status, aria: { pressed: status == attendance&.status }, class: "button-secondary" %>
+                        <% selected = status == attendance&.status %>
+                        <%= form.button status.humanize, name: "attendance_record[status]", value: status,
+                          aria: { pressed: selected }, class: "button-secondary",
+                          autofocus: selected && turbo_frame_request_id == "attendance-member-#{membership.id}" && flash[:notice].present? %>
                       <% end %>
                     </div>
                   </fieldset>

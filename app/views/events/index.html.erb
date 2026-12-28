@@ -27,10 +27,7 @@
         <% end %>
       </div>
     <% else %>
-      <div class="mt-5 border-l-4 border-control bg-quiet px-4 py-3">
-        <p class="font-bold">No gatherings yet.</p>
-        <p class="mt-1 text-sm text-ink-soft">No upcoming dates are on the calendar.</p>
-      </div>
+      <p class="mt-5 font-bold"><%= @past_events.load.empty? ? "No gatherings yet." : "No upcoming gatherings." %></p>
     <% end %>
   </section>
 

@@ -14,8 +14,12 @@
   </header>
 
   <section id="published-announcements" class="workspace-section" aria-labelledby="published-announcements-heading">
-    <div class="workspace-section-heading">
+    <% pin = @published_announcements.find(&:pinned?) %>
+    <div class="workspace-section-heading flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
       <h2 id="published-announcements-heading">Announcements</h2>
+      <% if pin && pin != @published_announcements.first %>
+        <%= link_to "Jump to pinned notice ↓", "##{dom_id(pin)}", class: "record-link", data: { turbo: false } %>
+      <% end %>
     </div>
 
     <% if @published_announcements.any? %>

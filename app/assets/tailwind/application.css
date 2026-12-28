@@ -204,6 +204,9 @@
   .follow-up { @apply py-3 leading-6; }
   .record-section + .record-section { @apply mt-6; }
   .record-section h2, .attention h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); }
+  .attention:not(:has(ul)) { @apply border-rule pt-3 text-sm text-ink-soft; }
+  .attention:not(:has(ul)) h2 { @apply text-lg; }
+  .attention:not(:has(ul)) p { margin-top: .25rem; }
   .register .member-row { @apply font-serif text-lg md:text-xl; }
   .overview .role-tag { @apply font-serif text-base font-normal md:text-lg; }
   .overview .member-row .role-tag { @apply min-w-24; }
@@ -215,6 +218,9 @@
   }
   .event-row { padding-block: 1.1rem; }
   .gatherings .event-row ~ .event-row { @apply border-t border-rule; }
+  .gatherings .event-row:last-child { padding-bottom: 0; }
+  .gatherings .event-row ~ .event-row .event-date { color: var(--color-ink-soft); font-size: clamp(.9rem, 1.55vw, 1.2rem); }
+  .gatherings .event-row ~ .event-row h3 { font-size: clamp(1.15rem, 1.75vw, 1.5rem); }
   .dated-title { grid-template-columns: auto minmax(0, 1fr); }
   .event-row h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); }
   .event-when { @apply mt-1 font-serif leading-snug; font-size: clamp(1rem, 1.35vw, 1.18rem); }
@@ -247,19 +253,20 @@
   .byline { @apply mt-4 border-t border-control pt-2 font-sans text-sm leading-5; }
   .byline time { display: inline-block; }
   .bulletin .notice { @apply mt-4; }
+  #published-bulletin .notice { scroll-margin-top: 1rem; }
   @media (width >= 56rem) {
     .overview-columns {
       position: relative;
       grid-template-columns: minmax(0, 61fr) minmax(0, 39fr);
-      grid-template-rows: auto auto 1fr;
       column-gap: 4%;
     }
     .overview-columns::before { content: ""; position: absolute; inset: 0 auto 0 60.56%; border-left: 1px solid; }
-    .attention { grid-area: 2 / 2; }
-    .register { grid-area: 2 / 1 / 4 / 2; @apply border-t border-ink pt-4; }
-    .club-records { grid-area: 3 / 2; }
+    .register, .attention, .club-records { @apply mt-6; }
+    .register { @apply border-t border-ink pt-4; }
   }
   @media (width < 56rem) {
+    .overview-columns { reading-flow: grid-rows; }
+    .schedule-column, .bulletin-column { display: contents; }
     .attention { order: 1; }
     .register, .club-records { order: 2; }
     .attention:has(ul) { @apply -order-1 border-t-0 border-l-4 border-ink bg-quiet px-3 py-2 text-sm; }
@@ -270,7 +277,7 @@
     .section-nav { @apply gap-x-3 py-1; }
     .section-nav a { min-height: 2.5rem; font-size: .95rem; }
     .section-nav .role-tag { font-size: .95rem; }
-    .overview-columns { @apply mt-4 gap-4; reading-flow: grid-rows; }
+    .overview-columns { @apply mt-4 gap-4; }
     .record-heading h2 { font-size: clamp(1.25rem, 6.3vw, 1.65rem); }
     .record-heading { gap: .3rem; }
     .gatherings { display: contents; }

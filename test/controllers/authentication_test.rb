@@ -18,18 +18,35 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     delete session_path
     assert_redirected_to new_session_path
+    follow_redirect!
+    assert_select "[role=status]", text: "You’re signed out."
   end
 
-  test "protects authenticated pages" do
+  test "root redirects quietly without changing the saved return path or flash" do
     get root_path
 
     assert_redirected_to new_session_path
+    follow_redirect!
+    assert_equal root_path, session[:return_to_after_authenticating]
+    assert_equal "Sign in to open your organizations.", flash[:alert]
+    assert_select "[role=alert]", count: 0
+
+    post session_path, params: { email_address: users(:owner).email_address, password: "incorrect-password" }
+    assert_select "[role=alert]", text: "That email and password did not match."
+  end
+
+  test "a root URL with extra context retains the sign-in prompt" do
+    get root_path, params: { page: 2 }
+    follow_redirect!
+    assert_select "[role=alert]", text: "Sign in to open your organizations."
   end
 
   test "returns to protected internal get after sign in" do
     get organization_members_path(organizations(:film_society))
 
     assert_redirected_to new_session_path
+    follow_redirect!
+    assert_select "[role=alert]", text: "Sign in to open your organizations."
 
     post session_path, params: { email_address: users(:owner).email_address, password: "password1234" }
 
@@ -84,6 +101,8 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     post demo_session_path
     assert_redirected_to new_session_path
     assert_nil session[:user_id]
+    follow_redirect!
+    assert_select "[role=alert]", text: "The demo workspace is currently unavailable."
   end
 
   test "demo entry preserves a signed-in member's session" do

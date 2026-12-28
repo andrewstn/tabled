@@ -1,6 +1,6 @@
 <%# locals: (announcement:, show_date_column: false) %>
 <% published_on = announcement.published_at.to_date %>
-<article class="notice <%= "pinned" if announcement.pinned? %>">
+<%= tag.article id: dom_id(announcement), tabindex: ("-1" if announcement.pinned?), class: class_names("notice", pinned: announcement.pinned?) do %>
   <% if show_date_column %>
     <time datetime="<%= published_on.iso8601 %>"><%= published_on.to_fs(:long) %></time>
   <% end %>
@@ -10,4 +10,4 @@
   <p class="byline">
     <%= announcement.author.name %> · <%= announcement.audience_label %><% unless show_date_column %> · <time datetime="<%= published_on.iso8601 %>"><%= published_on.to_fs(:long) %></time><% end %>
   </p>
-</article>
+<% end %>

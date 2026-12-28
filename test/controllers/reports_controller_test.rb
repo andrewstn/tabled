@@ -9,6 +9,8 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Semester report"
+    assert_select "#report-summary", "Organization totals"
+    assert_select "dt", text: "Gatherings with attendance"
     assert_select "p", text: "A practical record of members, gatherings, and attendance."
     assert_select "dt", text: "Current members"
     assert_select "dd", text: organizations(:film_society).memberships.count.to_s

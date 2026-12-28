@@ -12,16 +12,23 @@ class EventAttendanceTest < ApplicationSystemTestCase
     end
     target = organizations(:film_society).memberships.joins(:user).order("users.name").last
     sign_in_as(users(:owner))
-    visit organization_event_attendance_path(organizations(:film_society), events(:upcoming_film_night))
+    visit organization_event_attendance_path(organizations(:film_society), events(:upcoming_film_night),
+      q: "Roster Member", rsvp: "no_response", page: 1)
 
     frame_selector = "#attendance-member-#{target.id}"
     execute_script("document.querySelector('#{frame_selector}').scrollIntoView({ block: 'center' })")
     scroll_before = page.evaluate_script("window.scrollY")
 
     within frame_selector do
+      fill_in "Note for #{target.user.name}", with: "Set up the chairs"
       click_button "Present"
       assert_selector ".role-tag", text: "Present"
       assert_text "Attendance updated."
+      assert_selector "button[aria-pressed=true]:focus", text: "Present"
+      assert_field "Note for #{target.user.name}", with: "Set up the chairs"
+      assert_selector "input[name=q][value='Roster Member']", visible: :all
+      assert_selector "input[name=rsvp][value=no_response]", visible: :all
+      assert_selector "input[name=page][value='1']", visible: :all
     end
 
     scroll_after = page.evaluate_script("window.scrollY")

@@ -9,10 +9,31 @@ class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Bulletin"
     assert_select "#published-bulletin article:first-child h3", announcements(:recent_all_members).title
+    target = "announcement_#{announcements(:pinned_all_members).id}"
+    assert_select "a[href=?]", "##{target}", text: "Jump to pinned notice ↓"
+    assert_select "#published-bulletin article##{target}[tabindex='-1']", count: 1
     assert_select "h3", announcements(:pinned_all_members).title
     assert_select "h3", announcements(:recent_all_members).title
     assert_select "h3", { text: announcements(:officer_notes).title, count: 0 }
     assert_select "h2", { text: "Drafts", count: 0 }
+  end
+
+  test "no jump when the pin is first, absent or restricted to officers" do
+    pin = announcements(:pinned_all_members)
+    sign_in_as(users(:member))
+    pin.update!(published_at: Time.current)
+    get organization_announcements_path(organizations(:film_society))
+    assert_select "#published-bulletin article:first-child.pinned", count: 1
+    assert_select "a[href^='#announcement_']", count: 0
+
+    pin.update!(pinned: false, published_at: 3.hours.ago)
+    get organization_announcements_path(organizations(:film_society))
+    assert_select "a[href^='#announcement_']", count: 0
+
+    pin.update!(pinned: true, audience: :officers)
+    get organization_announcements_path(organizations(:film_society))
+    assert_select "#published-bulletin .pinned", count: 0
+    assert_select "a[href^='#announcement_']", count: 0
   end
 
   test "member can page through published announcements" do
@@ -32,6 +53,7 @@ class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#published-bulletin article", count: 6
+    assert_select "a[href^='#announcement_']", count: 0
     assert_select "#published-bulletin article:first-child h3", "Paged bulletin 00"
     assert_select "nav[aria-label='Pagination']", text: /Showing 1–6 of 9/
     assert_select "a[href$='#published-announcements']", text: "Next"
@@ -40,6 +62,7 @@ class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#published-bulletin article", count: 3
+    assert_select "a[href^='#announcement_']", count: 1
     assert_select "h3", "Paged bulletin 06"
     assert_select "h3", announcements(:recent_all_members).title
     assert_select "h3", announcements(:pinned_all_members).title

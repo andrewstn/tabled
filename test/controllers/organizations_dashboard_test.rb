@@ -37,7 +37,8 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
     assert_select ".member-row .role-tag", count: 2
     assert_select "h3", text: events(:upcoming_film_night).title
     assert_select ".event-row .role-tag", text: "Maybe"
-    assert_select "h3", text: announcements(:pinned_all_members).title
+    pin = announcements(:pinned_all_members)
+    assert_select ".bulletin h3 a[href=?]", organization_announcement_path(organizations(:film_society), pin), text: pin.title
     assert_select "p", text: "Pinned"
     assert_select "p", text: "Nothing needs follow-up right now."
     assert_select "p", text: "Recent changes are available to organization organizers.", count: 0
@@ -284,8 +285,21 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
     get organization_path(organizations(:film_society))
 
     assert_response :success
-    assert_select "p", text: "No gatherings yet."
+    assert_select ".gatherings p", text: "No upcoming gatherings."
     assert_select "h3", text: "First Friday Film Night", count: 0
+  end
+
+  test "older unmarked gatherings are not missing from the last 30 days" do
+    club = organizations(:film_society)
+    club.events.upcoming.destroy_all
+    club.events.create!(created_by: users(:owner), title: "Fall screening", starts_at: 31.days.ago)
+    sign_in_as(users(:owner))
+
+    get organization_path(club)
+
+    assert_select ".gatherings p", text: "No upcoming gatherings."
+    assert_select ".attention p", text: "No missing attendance for gatherings in the last 30 days."
+    assert_select ".club-records p", text: "1 event still needs attendance."
   end
 
   test "navigation lets a user switch organizations" do

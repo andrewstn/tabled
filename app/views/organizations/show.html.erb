@@ -32,209 +32,210 @@
     </nav>
   </header>
 
-  <div class="overview-columns">
-    <section class="attention">
-      <h2>What needs attention</h2>
-      <% if @attendance_follow_ups&.any? %>
-        <ul class="divide-y divide-rule">
-          <% @attendance_follow_ups.each do |kind, event| %>
-            <li class="follow-up">
-              <% if kind == :check_in_open %>
-                Check-in is open for <%= link_to event.title, organization_event_path(@organization, event), class: "text-link font-bold" %>.
-              <% else %>
-                Attendance still needs marking for <%= link_to event.title, organization_event_attendance_path(@organization, event), class: "text-link font-bold" %>.
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      <% elsif @open_check_in_events.any? %>
-        <ul class="divide-y divide-rule">
-          <% @open_check_in_events.each do |event| %>
-            <li class="follow-up">
-              Check-in is open for <%= link_to event.title, organization_event_path(@organization, event), class: "text-link font-bold" %>.
-            </li>
-          <% end %>
-        </ul>
-      <% elsif @attendance_follow_ups %>
-        <p class="mt-2">All recent gatherings are recorded.</p>
-      <% else %>
-        <p class="mt-2">Nothing needs follow-up right now.</p>
-      <% end %>
-    </section>
-
-    <section class="gatherings">
-      <div class="record-heading">
-        <h2>Upcoming gatherings</h2>
-        <%= link_to organization_events_path(@organization), class: "record-link" do %>
-          See all<span class="sr-only sm:not-sr-only"> gatherings</span> →
-        <% end %>
-      </div>
-      <% if @upcoming_events.any? %>
-        <% @upcoming_events.each_with_index do |event, index| %>
-          <% if index == 1 %>
-            <p class="more-dates sm:hidden">Later gatherings</p>
-          <% end %>
-          <%= render "events/upcoming", event: event, rsvp: @dashboard_rsvps[event.id] %>
-        <% end %>
-      <% else %>
-        <div class="empty-record">
-          <%= image_tag "meeting-chairs.svg", alt: "", width: 144, height: 100 %>
-          <div>
-            <p class="font-bold">No gatherings yet.</p>
-            <p class="mt-1 text-sm text-ink-soft">Check the gatherings page for past meetings.</p>
-          </div>
-        </div>
-      <% end %>
-    </section>
-
-    <section class="bulletin">
-      <div class="record-heading">
-        <h2>Bulletin</h2>
-        <%= link_to "View all", organization_announcements_path(@organization), class: "record-link" %>
-      </div>
-      <% if @bulletin_announcement %>
-        <%= render "announcements/notice", announcement: @bulletin_announcement %>
-      <% else %>
-        <div class="empty-record">
-          <%= image_tag "bulletin-horn.svg", alt: "", width: 144, height: 100 %>
-          <div>
-            <p class="font-bold">The board is clear.</p>
-            <p class="mt-1 text-sm text-ink-soft">The latest club notice will appear here.</p>
-          </div>
-        </div>
-      <% end %>
-    </section>
-
-    <div class="register">
-      <section id="member-roster">
+  <div class="overview-columns" data-controller="overview">
+    <div class="schedule-column">
+      <section class="gatherings" data-overview-target="schedule">
         <div class="record-heading">
-          <h2>Member roster</h2>
-          <%= link_to "Open full roster →", organization_members_path(@organization), class: "record-link" %>
+          <h2>Upcoming gatherings</h2>
+          <%= link_to organization_events_path(@organization), class: "record-link" do %>
+            See all<span class="sr-only sm:not-sr-only"> gatherings</span> →
+          <% end %>
         </div>
-        <% @dashboard_memberships.each do |membership| %>
-          <div class="member-row">
-            <span class="min-w-0 font-semibold"><%= membership.user.name %></span>
-            <span class="role-tag"><%= membership.role.humanize %></span>
+        <% if @upcoming_events.any? %>
+          <% @upcoming_events.each_with_index do |event, index| %>
+            <% if index == 1 %>
+              <p class="more-dates sm:hidden" data-overview-target="later">Later gatherings</p>
+            <% end %>
+            <%= render "events/upcoming", event: event, rsvp: @dashboard_rsvps[event.id] %>
+          <% end %>
+        <% else %>
+          <div class="empty-record">
+            <%= image_tag "meeting-chairs.svg", alt: "", width: 144, height: 100 %>
+            <p class="font-bold">No upcoming gatherings.</p>
           </div>
         <% end %>
-        <%= render "shared/pagination", paginator: @member_paginator, anchor: "member-roster" %>
       </section>
 
-      <section class="mt-8">
-        <div class="record-heading"><h2>Recent roll call</h2></div>
-        <% if @recent_attendance_events.any? %>
-          <div class="divide-y divide-rule">
-            <% @recent_attendance_events.each do |event| %>
-              <article class="event-row">
-                <%= render "events/date", event: event, past: true %>
-                <div class="min-w-0 flex-1">
-                  <h3><%= link_to event.title, organization_event_path(@organization, event), class: "story-link" %></h3>
-                  <p class="mt-1 text-sm text-ink-soft"><%= event_date_label(event.starts_at) %> · <%= pluralize(event.attendance_records.count { |record| record.present? || record.late? }, "member") %> present or late · attendance recorded</p>
-                </div>
-              </article>
-            <% end %>
+      <div class="register" data-overview-target="register">
+        <section id="member-roster">
+          <div class="record-heading">
+            <h2>Member roster</h2>
+            <%= link_to "Open full roster →", organization_members_path(@organization), class: "record-link" %>
           </div>
-        <% else %>
-          <div class="py-4 text-sm text-ink-soft">
-            <p class="px-2 py-1">No roll calls yet. Check-in history will appear here after events begin.</p>
-          </div>
-        <% end %>
-      </section>
+          <% @dashboard_memberships.each do |membership| %>
+            <div class="member-row">
+              <span class="min-w-0 font-semibold"><%= membership.user.name %></span>
+              <span class="role-tag"><%= membership.role.humanize %></span>
+            </div>
+          <% end %>
+          <%= render "shared/pagination", paginator: @member_paginator, anchor: "member-roster" %>
+        </section>
+
+        <section class="mt-8">
+          <div class="record-heading"><h2>Recent roll call</h2></div>
+          <% if @recent_attendance_events.any? %>
+            <div class="divide-y divide-rule">
+              <% @recent_attendance_events.each do |event| %>
+                <article class="event-row">
+                  <%= render "events/date", event: event, past: true %>
+                  <div class="min-w-0 flex-1">
+                    <h3><%= link_to event.title, organization_event_path(@organization, event), class: "story-link" %></h3>
+                    <p class="mt-1 text-sm text-ink-soft"><%= event_date_label(event.starts_at) %> · <%= pluralize(event.attendance_records.count { |record| record.present? || record.late? }, "member") %> present or late · attendance recorded</p>
+                  </div>
+                </article>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="py-4 text-sm text-ink-soft">
+              <p class="px-2 py-1">No roll calls yet. Check-in history will appear here after events begin.</p>
+            </div>
+          <% end %>
+        </section>
+      </div>
     </div>
 
-    <aside class="club-records">
-      <section class="record-section">
-        <h2>About the organization</h2>
-        <% if @organization.description.present? %>
-          <p class="mt-3 max-w-3xl leading-7 text-ink-soft"><%= @organization.description %></p>
-        <% elsif OrganizationPolicy.new(current_user, @organization).manage? %>
-          <p class="mt-3 max-w-3xl leading-7 text-ink-soft">This organization does not have a description yet. <%= link_to "Add one in organization details", edit_organization_path(@organization), class: "text-link" %>.</p>
+    <div class="bulletin-column">
+      <section class="bulletin" data-overview-target="bulletin">
+        <div class="record-heading">
+          <h2>Bulletin</h2>
+          <%= link_to "View all", organization_announcements_path(@organization), class: "record-link" %>
+        </div>
+        <% if @bulletin_announcement %>
+          <%= render "announcements/notice", announcement: @bulletin_announcement %>
         <% else %>
-          <p class="mt-3 max-w-3xl leading-7 text-ink-soft">This organization does not have a description yet. An owner or officer can add one.</p>
-        <% end %>
-        <% if @organization.contact_email.present? || @organization.website_url.present? || @organization.current_semester_label.present? %>
-          <dl class="club-details">
-            <% if @organization.current_semester_label.present? %>
-              <div>
-                <dt class="font-bold text-ink">Current semester</dt>
-                <dd><%= @organization.current_semester_label %></dd>
-              </div>
-            <% end %>
-            <% if @organization.contact_email.present? %>
-              <div><dt class="font-bold text-ink">Contact</dt><dd><%= mail_to @organization.contact_email, @organization.contact_email, class: "text-link" %></dd></div>
-            <% end %>
-            <% if @organization.website_url.present? %>
-              <div><dt class="font-bold text-ink">Website</dt><dd><%= link_to @organization.website_url, @organization.website_url, class: "text-link" %></dd></div>
-            <% end %>
-          </dl>
-        <% end %>
-      </section>
-
-      <% if @can_view_reports %>
-        <section class="record-section">
-          <h2>Semester report</h2>
-          <p class="mt-3 text-sm leading-6 text-ink-soft"><%= pluralize(@semester_report.total_members, "member") %> · <%= pluralize(@semester_report.events_with_attendance_recorded, "gathering") %> recorded</p>
-          <% if @events_needing_attendance_count.positive? %>
-            <p class="mt-2 text-sm font-bold text-error"><%= pluralize(@events_needing_attendance_count, "event") %> still <%= @events_needing_attendance_count == 1 ? "needs" : "need" %> attendance.</p>
-          <% else %>
-            <p class="mt-2 text-sm text-ink-soft">Attendance records are up to date.</p>
-          <% end %>
-          <p class="mt-4 text-sm font-bold"><%= link_to "Open semester report →", organization_reports_path(@organization), class: "text-link" %></p>
-        </section>
-      <% end %>
-
-      <% if @can_view_activity %>
-        <section class="record-section">
-          <h2>Recent activity</h2>
-          <% if @recent_activity_entries&.any? %>
-            <ul class="mt-4 divide-y divide-rule border-y border-rule text-sm">
-              <% @recent_activity_entries.each do |entry| %>
-                <li class="py-3 leading-6">
-                  <p class="font-semibold text-ink"><%= entry.summary %></p>
-                  <p class="mt-1 text-xs text-ink-soft">
-                    <%= entry.category_label %> · <%= entry.occurred_at.to_fs(:short) %>
-                    <% if entry.actor %>
-                      · Updated by <%= entry.actor.name %>
-                    <% end %>
-                  </p>
-                </li>
-              <% end %>
-            </ul>
-            <p class="mt-4 text-sm font-bold"><%= link_to "Open log book →", organization_log_book_path(@organization), class: "text-link" %></p>
-          <% else %>
-            <p class="mt-3 text-sm leading-6 text-ink-soft">No notes in the log book yet.</p>
-          <% end %>
-        </section>
-      <% end %>
-
-      <% if @can_manage_members %>
-        <section class="record-section">
-          <h2>Organization settings</h2>
-          <p class="mt-3 text-sm leading-6 text-ink-soft">Details, ownership, and archive options.</p>
-          <p class="mt-4 text-sm font-bold"><%= link_to "Open organization settings →", edit_organization_path(@organization), class: "text-link" %></p>
-        </section>
-      <% end %>
-
-      <section class="record-section">
-        <details class="group">
-          <summary class="font-bold">
-            Membership options
-          </summary>
-          <div class="mt-4 space-y-3 bg-paper px-4 py-3">
+          <div class="empty-record">
+            <%= image_tag "bulletin-horn.svg", alt: "", width: 144, height: 100 %>
             <div>
-              <p class="text-sm font-bold"><%= link_to "Communication preferences →", organization_communication_preferences_path(@organization), class: "text-link" %></p>
-              <p class="mt-1 text-xs leading-5 text-ink-soft">Choose which organization emails you receive.</p>
-            </div>
-            <div class="border-t border-error pt-3">
-              <p class="font-bold">Leave organization</p>
-              <p class="mt-1 text-xs font-bold text-error">Leaving removes your access to this workspace.</p>
-              <%= button_to "Leave organization", organization_leave_path(@organization), method: :delete,
-                class: "mt-3 text-sm font-bold text-error underline decoration-error/40 underline-offset-4",
-                form: { data: { turbo_confirm: "Leave #{@organization.name}? You’ll lose access to this organization." } } %>
+              <p class="font-bold">The board is clear.</p>
+              <p class="mt-1 text-sm text-ink-soft">The latest club notice will appear here.</p>
             </div>
           </div>
-        </details>
+        <% end %>
       </section>
-    </aside>
+
+      <section class="attention" data-overview-target="attention">
+        <h2>What needs attention</h2>
+        <% if @attendance_follow_ups&.any? %>
+          <ul class="divide-y divide-rule">
+            <% @attendance_follow_ups.each do |kind, event| %>
+              <li class="follow-up">
+                <% if kind == :check_in_open %>
+                  Check-in is open for <%= link_to event.title, organization_event_path(@organization, event), class: "text-link font-bold" %>.
+                <% else %>
+                  Attendance still needs marking for <%= link_to event.title, organization_event_attendance_path(@organization, event), class: "text-link font-bold" %>.
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% elsif @open_check_in_events.any? %>
+          <ul class="divide-y divide-rule">
+            <% @open_check_in_events.each do |event| %>
+              <li class="follow-up">
+                Check-in is open for <%= link_to event.title, organization_event_path(@organization, event), class: "text-link font-bold" %>.
+              </li>
+            <% end %>
+          </ul>
+        <% elsif @attendance_follow_ups %>
+          <p class="mt-2">No missing attendance for gatherings in the last 30 days.</p>
+        <% else %>
+          <p class="mt-2">Nothing needs follow-up right now.</p>
+        <% end %>
+      </section>
+
+      <aside class="club-records" data-overview-target="records">
+        <section class="record-section">
+          <h2>About the organization</h2>
+          <% if @organization.description.present? %>
+            <p class="mt-3 max-w-3xl leading-7 text-ink-soft"><%= @organization.description %></p>
+          <% elsif OrganizationPolicy.new(current_user, @organization).manage? %>
+            <p class="mt-3 max-w-3xl leading-7 text-ink-soft">This organization does not have a description yet. <%= link_to "Add one in organization details", edit_organization_path(@organization), class: "text-link" %>.</p>
+          <% else %>
+            <p class="mt-3 max-w-3xl leading-7 text-ink-soft">This organization does not have a description yet. An owner or officer can add one.</p>
+          <% end %>
+          <% if @organization.contact_email.present? || @organization.website_url.present? || @organization.current_semester_label.present? %>
+            <dl class="club-details">
+              <% if @organization.current_semester_label.present? %>
+                <div>
+                  <dt class="font-bold text-ink">Current semester</dt>
+                  <dd><%= @organization.current_semester_label %></dd>
+                </div>
+              <% end %>
+              <% if @organization.contact_email.present? %>
+                <div><dt class="font-bold text-ink">Contact</dt><dd><%= mail_to @organization.contact_email, @organization.contact_email, class: "text-link" %></dd></div>
+              <% end %>
+              <% if @organization.website_url.present? %>
+                <div><dt class="font-bold text-ink">Website</dt><dd><%= link_to @organization.website_url, @organization.website_url, class: "text-link" %></dd></div>
+              <% end %>
+            </dl>
+          <% end %>
+        </section>
+
+        <% if @can_view_reports %>
+          <section class="record-section">
+            <h2>Semester report</h2>
+            <p class="mt-3 text-sm leading-6 text-ink-soft"><%= pluralize(@semester_report.total_members, "member") %> · <%= pluralize(@semester_report.events_with_attendance_recorded, "gathering") %> recorded</p>
+            <% if @events_needing_attendance_count.positive? %>
+              <p class="mt-2 text-sm font-bold text-error"><%= pluralize(@events_needing_attendance_count, "event") %> still <%= @events_needing_attendance_count == 1 ? "needs" : "need" %> attendance.</p>
+            <% else %>
+              <p class="mt-2 text-sm text-ink-soft">Attendance records are up to date.</p>
+            <% end %>
+            <p class="mt-4 text-sm font-bold"><%= link_to "Open semester report →", organization_reports_path(@organization), class: "text-link" %></p>
+          </section>
+        <% end %>
+
+        <% if @can_view_activity %>
+          <section class="record-section">
+            <h2>Recent activity</h2>
+            <% if @recent_activity_entries&.any? %>
+              <ul class="mt-4 divide-y divide-rule border-y border-rule text-sm">
+                <% @recent_activity_entries.each do |entry| %>
+                  <li class="py-3 leading-6">
+                    <p class="font-semibold text-ink"><%= entry.summary %></p>
+                    <p class="mt-1 text-xs text-ink-soft">
+                      <%= entry.category_label %> · <%= entry.occurred_at.to_fs(:short) %>
+                      <% if entry.actor %>
+                        · Updated by <%= entry.actor.name %>
+                      <% end %>
+                    </p>
+                  </li>
+                <% end %>
+              </ul>
+              <p class="mt-4 text-sm font-bold"><%= link_to "Open log book →", organization_log_book_path(@organization), class: "text-link" %></p>
+            <% else %>
+              <p class="mt-3 text-sm leading-6 text-ink-soft">No notes in the log book yet.</p>
+            <% end %>
+          </section>
+        <% end %>
+
+        <% if @can_manage_members %>
+          <section class="record-section">
+            <h2>Organization settings</h2>
+            <p class="mt-3 text-sm leading-6 text-ink-soft">Details, ownership, and archive options.</p>
+            <p class="mt-4 text-sm font-bold"><%= link_to "Open organization settings →", edit_organization_path(@organization), class: "text-link" %></p>
+          </section>
+        <% end %>
+
+        <section class="record-section">
+          <details class="group">
+            <summary class="font-bold">
+              Membership options
+            </summary>
+            <div class="mt-4 space-y-3 bg-paper px-4 py-3">
+              <div>
+                <p class="text-sm font-bold"><%= link_to "Communication preferences →", organization_communication_preferences_path(@organization), class: "text-link" %></p>
+                <p class="mt-1 text-xs leading-5 text-ink-soft">Choose which organization emails you receive.</p>
+              </div>
+              <div class="border-t border-error pt-3">
+                <p class="font-bold">Leave organization</p>
+                <p class="mt-1 text-xs font-bold text-error">Leaving removes your access to this workspace.</p>
+                <%= button_to "Leave organization", organization_leave_path(@organization), method: :delete,
+                  class: "mt-3 text-sm font-bold text-error underline decoration-error/40 underline-offset-4",
+                  form: { data: { turbo_confirm: "Leave #{@organization.name}? You’ll lose access to this organization." } } %>
+              </div>
+            </div>
+          </details>
+        </section>
+      </aside>
+    </div>
   </div>
 </article>

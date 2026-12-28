@@ -33,7 +33,7 @@
   <% else %>
     <section class="workspace-section" aria-labelledby="report-summary">
       <div class="workspace-section-heading">
-        <h2 id="report-summary">Current semester</h2>
+        <h2 id="report-summary">Organization totals</h2>
       </div>
 
       <dl class="report-totals lg:grid-cols-3">
@@ -46,7 +46,7 @@
           <dd class="report-figure"><%= @report.events_held %></dd>
         </div>
         <div>
-          <dt class="text-sm font-bold text-ink">Attendance recorded</dt>
+          <dt class="text-sm font-bold text-ink">Gatherings with attendance</dt>
           <dd class="report-figure"><%= @report.events_with_attendance_recorded %></dd>
         </div>
         <div>
