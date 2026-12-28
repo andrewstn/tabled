@@ -119,7 +119,6 @@ Local development works without extra environment variables when PostgreSQL is a
 | `TABLED_PROTOCOL` | Protocol for generated mailer links, usually `https`. |
 | `TABLED_ASSUME_SSL` | Controls `config.assume_ssl`; defaults to `true` in production. |
 | `TABLED_FORCE_SSL` | Controls `config.force_ssl`; defaults to `true` in production. |
-| `TABLED_PUBLIC_DEMO` | Set to `true` for a public demo so seeded demo accounts are read-only. |
 | `TABLED_SOLID_QUEUE_IN_PUMA` | Set to `true` only after Solid Queue tables are prepared and Puma should run the queue supervisor. |
 | `RAILS_LOG_LEVEL` | Rails log level; defaults to `info`. |
 | `RAILS_MAX_THREADS` | Puma thread count and database max connection baseline. |
@@ -155,19 +154,13 @@ Railway deployment is also supported by the app shape: use the Dockerfile or Rai
 
 ## Public demo maintenance
 
-For a public demo deployment, set:
-
-```bash
-TABLED_PUBLIC_DEMO=true
-```
-
-Then seed the demo workspace once:
+Seed the demo workspace once using the following command.
 
 ```bash
 bin/rails db:seed
 ```
 
-Seeded demo accounts are marked read-only in public demo mode. Visitors can sign in and explore the workspace, but unsafe changes are blocked so the shared demo stays intact.
+Demo accounts are always read-only, including in local development. Visitors can browse the workspace and sign out. No environment variable is required.
 
 To keep the demo from aging as calendar dates move forward, refresh the public demo workspace periodically:
 

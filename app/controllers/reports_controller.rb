@@ -127,6 +127,8 @@ class ReportsController < ApplicationController
   end
 
   def record_export_activity(report_name)
+    return if public_demo_mode?
+
     ActivityLog.record(
       organization: @organization,
       actor: current_user,
