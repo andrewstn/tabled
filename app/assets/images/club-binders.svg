@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100">
+  <defs>
+    <pattern id="tone" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".95" fill="#232323"/>
+      <circle cx="3" cy="3" r=".95" fill="#232323"/>
+    </pattern>
+  </defs>
+  <g stroke="#232323" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6" fill="#fcfbf7">
+    <path d="M6 79l40-17 127 14-49 21z" fill="url(#tone)" stroke="none"/>
+    <!-- Lower binder and the edges of the sign-in sheets -->
+    <path d="M12 63l49-21 95 11v23l-49 18-93-12Q4 78 12 63Z" fill="#232323"/>
+    <path d="M105 69l47-16v21l-47 17z"/>
+    <path d="M110 74l41-15m-42 20l31-11m-21 13l32-11" stroke-width="1.2"/>
+    <path d="M12 62l91 10q-4 10 1 20L13 81Q5 77 12 62Z" fill="#bb0000"/>
+    <path d="M20 67l49 5v11l-49-6z"/>
+    <path d="M25 72l32 3.5" stroke-width="1.4"/>
+    <circle cx="88" cy="80" r="5"/>
+    <circle cx="88" cy="80" r="2" fill="#232323" stroke="none"/>
+    <!-- Upper binder, index tabs and clipped roster -->
+    <path d="M22 39l49-23 98 11v24l-51 21L23 61q-10-3-1-22Z" fill="#232323"/>
+    <path d="M116 48l49-18v19l-49 21z"/>
+    <path d="M122 54l40-16m-38 20l28-11m-30 17l40-17" stroke-width="1.2"/>
+    <path d="M129 51l8-3 4 2-9 4zm15-3 9-4 5 2-10 5z" fill="#bb0000" stroke-width="1.5"/>
+    <path d="M22 39l96 11q-6 10-1 21L23 60q-10-3-1-21Z"/>
+    <path d="M22 39l96 11q-6 10-1 21L23 60q-10-3-1-21Z" fill="url(#tone)"/>
+    <path d="M32 44l50 6v12l-50-6z"/>
+    <path d="M37 50l34 4" stroke-width="1.5"/>
+    <circle cx="100" cy="58" r="5" fill="#232323"/>
+    <path d="M22 39l51-25 96 13-51 23z" fill="#bb0000"/>
+    <path d="M42 34L82 9l69 10-38 24Z"/>
+    <path d="M74 22l6 1m-12 3l6 1m-12 3l6 1m18-7l36 5m-42-1l36 5m-42-1l36 5" stroke-width="1.4"/>
+    <path d="M97 11l-7 5q-8 4-12-1l16-10q7-3 11 1l-14 9" fill="none"/>
+    <path d="M29 28l-9-6m21 0-4-10m17 5 1-8" stroke="#bb0000" stroke-width="3.5"/>
+  </g>
+</svg>

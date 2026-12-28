@@ -14,11 +14,11 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48">
-    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
-    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" type="image/png" sizes="180x180">
+    <link rel="icon" href="/favicon.ico?v=2" type="image/x-icon" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16">
+    <link rel="icon" href="/favicon-32x32.png?v=2" type="image/png" sizes="32x32">
+    <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" type="image/png" sizes="180x180">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -29,7 +29,7 @@
     <header>
       <div class="masthead">
         <%= link_to root_path, class: "identity" do %>
-          <span class="wordmark"><%= image_tag "/icon.svg", alt: "", width: 40, height: 40, class: "brand-mark" %>Tabled</span>
+          <span class="wordmark"><%= image_tag "/icon.svg?v=2", alt: "", width: 40, height: 40, class: "brand-mark" %>Tabled</span>
           <span class="tagline">for student organizations</span>
         <% end %>
         <% if authenticated? %>

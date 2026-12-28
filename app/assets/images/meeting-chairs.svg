@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 100">
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4l4-4" stroke="#232323" stroke-width="1.5"/>
+    </pattern>
+    <g id="chair" stroke="#232323" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 84l33-9 32 7-31 11Z" fill="url(#hatch)" stroke="none"/>
+      <path d="M7 86l27-44m5 50 25-41M28 78 14 53l-9-38Q4 1 17 4l19 4q8 2 9 10l6 37 11 29M13 76l32 6" fill="none" stroke-width="5"/>
+      <path d="M10 24L8 12q0-7 8-6l20 4q6 1 7 9l1 12Z" fill="currentColor" stroke-width="3"/>
+      <path d="M12 26l4 24 32 5-4-24Z" fill="#fcfbf7" stroke-width="3"/>
+      <path d="M16 50l17-9 28 5q8 3 2 8l-14 7-30-5Z" fill="#232323" stroke-width="2"/>
+      <path d="M15 49l17-10 29 5q7 2 3 5l-16 8-31-5Z" fill="currentColor" stroke-width="3"/>
+      <path d="M13 12l19 4m1 28 16 3" stroke-width="2" stroke="#fcfbf7"/>
+      <circle cx="48" cy="56" r="2" fill="#fcfbf7" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <use href="#chair" transform="translate(0 1)" color="#bb0000"/>
+  <use href="#chair" transform="translate(144 3) scale(-1 1)" color="#bdbdba"/>
+  <path d="M64 28l-7-10m17 6 1-15m10 20 6-9" fill="none" stroke-width="4" stroke-linecap="round" stroke="#bb0000"/>
+</svg>

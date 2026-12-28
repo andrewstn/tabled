@@ -6,7 +6,7 @@
     <span>Expires <%= @invitation.expires_at.to_date.to_fs(:long) %></span>
   </div>
 
-  <div class="p-6 sm:p-9">
+  <div class="workspace-section">
     <p class="eyebrow">You’re invited</p>
     <h1>Join <%= @invitation.organization.name %></h1>
     <p class="mt-3 max-w-xl leading-7 text-ink-soft"><%= @invitation.invited_by.name %> invited <%= @invitation.email %> to join as <%= @invitation.role.humanize.downcase %>.</p>

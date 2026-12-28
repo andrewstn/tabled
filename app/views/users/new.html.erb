@@ -4,9 +4,7 @@
   <%= render "shared/auth_meta", context: "New account" %>
 
   <div class="auth-form">
-    <%= render "shared/auth_heading",
-      title: "Create your account",
-      description: "Add the details your organizations will use for rosters and member lists." %>
+    <%= render "shared/auth_heading", title: "Create your account" %>
 
     <%= form_with model: @user, class: "mt-6 space-y-5" do |form| %>
       <%= hidden_field_tag :invitation_token, params[:invitation_token] if @invitation %>

@@ -14,7 +14,7 @@
     <%= link_to "Create recruitment link", new_organization_join_link_path(@organization), class: "button-primary" %>
   </header>
 
-  <section class="p-5 sm:p-8">
+  <section class="workspace-section">
     <% if @join_links.any? %>
       <div class="divide-y divide-rule border-y border-rule">
         <% @join_links.each do |link| %>

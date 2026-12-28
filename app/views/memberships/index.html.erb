@@ -5,11 +5,8 @@
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
-    <div>
-      <h1>Member roster</h1>
-      <p class="mt-2 text-sm leading-6 text-ink-soft">Everyone currently active in this organization.</p>
-    </div>
+  <header class="flex flex-wrap items-center justify-between gap-3 page-heading">
+    <h1>Member roster</h1>
     <% if @can_manage_members %>
       <div class="flex flex-wrap items-start justify-end gap-3 text-sm">
         <%= link_to "Invite member", new_organization_invitation_path(@organization), class: "button-primary" %>
@@ -31,8 +28,8 @@
   </header>
 
   <section class="filter-bar" aria-label="Roster filters">
-    <%= form_with url: organization_members_path(@organization), method: :get, class: "grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end" do |form| %>
-      <div>
+    <%= form_with url: organization_members_path(@organization), method: :get, class: "grid grid-cols-2 items-end gap-3 sm:grid-cols-[1fr_12rem_auto]" do |form| %>
+      <div class="col-span-full sm:col-span-1">
         <%= form.label :q, "Search roster", class: "form-label" %>
         <%= form.search_field :q, value: @search_query, placeholder: "Name or email", class: "form-input" %>
       </div>

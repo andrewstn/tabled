@@ -18,7 +18,7 @@
   </header>
 
   <% if @join_link %>
-    <section class="p-5 sm:p-8">
+    <section class="workspace-section">
       <% if @join_link.organization.archived? %>
         <%= render "unavailable", heading: "This organization is archived.", detail: "Ask an organization officer whether this workspace has been restored." %>
       <% elsif @existing_membership %>

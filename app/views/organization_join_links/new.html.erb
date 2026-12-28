@@ -6,7 +6,7 @@
     <h1>Create recruitment link</h1>
     <p class="mt-2 text-sm leading-6 text-ink-soft">Share this link with students who should be able to join <%= @organization.name %> as members.</p>
   </header>
-  <section class="p-5 sm:p-8">
+  <section class="workspace-section">
     <%= render "shared/form_errors", record: @join_link %>
     <%= form_with model: @join_link, url: organization_join_links_path(@organization), class: "space-y-5" do |form| %>
       <div>

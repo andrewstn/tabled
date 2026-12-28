@@ -8,10 +8,10 @@
 
   <header class="page-heading">
     <h1>Communication preferences</h1>
-    <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">Choose which emails you want from this organization. These settings only apply to <%= @organization.name %>.</p>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">These settings only apply to <%= @organization.name %>.</p>
   </header>
 
-  <section class="p-5 sm:p-8">
+  <section class="workspace-section">
     <%= form_with model: @membership, url: organization_communication_preferences_path(@organization), method: :patch, class: "space-y-6" do |form| %>
       <div class="space-y-4">
         <div class="flex items-start gap-3 border-b border-rule pb-4">

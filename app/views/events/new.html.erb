@@ -5,9 +5,8 @@
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span><%= link_to "Gatherings", organization_events_path(@organization), class: "text-link" %></span>
   </div>
-  <div class="p-6 sm:p-9">
+  <div class="workspace-section">
     <h1>Add gathering</h1>
-    <p class="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Put the next meeting, workshop, or club night on the calendar.</p>
     <%= render "form", organization: @organization, event: @event %>
   </div>
 </section>
