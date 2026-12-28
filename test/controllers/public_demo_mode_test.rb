@@ -2,14 +2,8 @@ require "test_helper"
 
 class PublicDemoModeTest < ActionDispatch::IntegrationTest
   setup do
-    @previous_public_demo = ENV["TABLED_PUBLIC_DEMO"]
-    ENV["TABLED_PUBLIC_DEMO"] = "true"
     users(:owner).update!(demo_account: true)
-    sign_in_as(users(:owner))
-  end
-
-  teardown do
-    ENV["TABLED_PUBLIC_DEMO"] = @previous_public_demo
+    post demo_session_path
   end
 
   test "demo account can browse organization workspace" do
@@ -18,6 +12,38 @@ class PublicDemoModeTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "strong", text: "Public demo mode:"
     assert_select "h1", text: organizations(:film_society).name
+  end
+
+  test "demo visitors can read announcements but cannot post, edit or remove them" do
+    organization = organizations(:film_society)
+    announcement = announcements(:pinned_all_members)
+    path = organization_announcement_path(organization, announcement)
+
+    get organization_announcements_path(organization)
+    assert_response :success
+    assert_select "a", text: "Post announcement", count: 0
+
+    get path
+    assert_response :success
+    assert_select "h1", text: announcement.title
+    assert_select "a", text: "Edit announcement", count: 0
+    assert_select "button", text: "Remove announcement", count: 0
+
+    assert_no_difference("Announcement.count") do
+      delete path, headers: { "HTTP_REFERER" => path }
+    end
+    assert_response :see_other
+    assert_redirected_to path
+    assert_match(/read-only/, flash[:alert])
+  end
+
+  test "demo report downloads leave the activity log unchanged" do
+    assert_no_difference("ActivityLogEntry.count") do
+      get roster_organization_reports_path(organizations(:film_society), format: :csv)
+    end
+
+    assert_response :success
+    assert_equal "text/csv", response.media_type
   end
 
   test "demo account cannot update account settings" do
@@ -64,11 +90,5 @@ class PublicDemoModeTest < ActionDispatch::IntegrationTest
         }
       }
     end
-  end
-
-  private
-
-  def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password1234" }
   end
 end

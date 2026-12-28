@@ -6,7 +6,7 @@ demo_users = [
 ].to_h do |attributes|
   user = User.find_or_initialize_by(email_address: attributes[:email_address]).tap do |user|
     user.name = attributes[:name]
-    user.password = "tabled-demo-password"
+    user.password = SecureRandom.hex(24)
     user.demo_account = true
     user.save!
   end
@@ -82,7 +82,7 @@ roster_people = [
 scale_memberships = roster_people.each_with_index.map do |attributes, index|
   user = User.find_or_initialize_by(email_address: attributes.fetch(:email_address))
   user.name = attributes.fetch(:name)
-  user.password = "tabled-demo-password"
+  user.password = SecureRandom.hex(24)
   user.demo_account = true
   user.save!
 
@@ -443,4 +443,4 @@ ActivityLog.record!(
 )
 
 puts "Seeded Buckeye Film Society with a 12-person roster, report-ready attendance records, communication preferences, settings data, log book activity, and recruitment links."
-puts "Sign in as demo-owner@example.test with tabled-demo-password."
+puts "Choose Enter demo workspace on the sign-in page to explore Buckeye Film Society."

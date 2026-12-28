@@ -1,6 +1,16 @@
 require "application_system_test_case"
 
 class AuthenticationSystemTest < ApplicationSystemTestCase
+  test "a visitor opens the demo workspace in one click" do
+    users(:owner).update!(demo_account: true)
+    visit new_session_path
+
+    click_button "Enter demo workspace"
+
+    assert_current_path organization_path(organizations(:film_society))
+    assert_selector "h1", text: "Buckeye Film Society"
+  end
+
   test "a member signs in and opens their organizations" do
     visit new_session_path
 
