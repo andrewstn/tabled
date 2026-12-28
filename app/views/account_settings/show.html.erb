@@ -6,8 +6,8 @@
     <span>Signed in as <%= current_user.email_address %></span>
   </div>
 
-  <header class="border-b-2 border-ink/20 px-5 py-6 sm:px-8">
-    <h1 class="mt-2 text-3xl font-semibold">Account settings</h1>
+  <header class="page-heading">
+    <h1>Account settings</h1>
     <p class="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Update the name, email, and password used across your organizations.</p>
   </header>
 
@@ -24,7 +24,7 @@
         <%= form.email_field :email_address, required: true, autocomplete: "email", class: "form-input" %>
       </div>
 
-      <div class="border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm leading-6 text-ink-soft">
+      <div class="border-l-4 border-control bg-quiet px-4 py-3 text-sm leading-6 text-ink-soft">
         Enter your current password to change your email or password. You can leave the password fields blank to keep your current password.
       </div>
 

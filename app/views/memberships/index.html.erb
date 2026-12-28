@@ -3,20 +3,19 @@
 <article class="binder-page w-full">
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
-    <span>Current semester · <%= current_semester_label %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 border-b-2 border-ink/20 px-5 py-6 sm:px-8">
+  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
     <div>
-      <h1 class="mt-2 text-3xl font-semibold sm:text-4xl">Member roster</h1>
+      <h1>Member roster</h1>
       <p class="mt-2 text-sm leading-6 text-ink-soft">Everyone currently active in this organization.</p>
     </div>
     <% if @can_manage_members %>
       <div class="flex flex-wrap items-start justify-end gap-3 text-sm">
         <%= link_to "Invite member", new_organization_invitation_path(@organization), class: "button-primary" %>
-        <details class="relative">
+        <details class="tools">
           <summary class="button-secondary list-none">Roster tools</summary>
-          <div class="absolute right-0 z-10 mt-2 w-56 border border-rule bg-sheet p-3 shadow-[2px_3px_0_rgba(93,77,50,0.09)]">
+          <div class="tool-menu">
             <div class="grid gap-2 text-sm">
               <%= link_to "Import roster", new_organization_roster_import_path(@organization), class: "text-link" %>
               <%= link_to pluralize(@pending_invitation_count, "pending invitation"), organization_invitations_path(@organization), class: "text-link" %>
@@ -31,7 +30,7 @@
     <% end %>
   </header>
 
-  <section class="border-b border-rule px-5 py-5 sm:px-8" aria-label="Roster filters">
+  <section class="filter-bar" aria-label="Roster filters">
     <%= form_with url: organization_members_path(@organization), method: :get, class: "grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end" do |form| %>
       <div>
         <%= form.label :q, "Search roster", class: "form-label" %>
@@ -48,58 +47,58 @@
     <% end %>
   </section>
 
-  <div class="overflow-x-auto p-5 sm:p-8">
+  <div class="workspace-section">
     <% if @memberships.any? %>
-      <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
-      <thead>
-        <tr class="border-b-2 border-ink/20 text-xs text-ink-soft">
-          <th scope="col" class="px-3 py-3 font-bold">Member</th>
-          <th scope="col" class="px-3 py-3 font-bold">Email</th>
-          <th scope="col" class="px-3 py-3 font-bold">Role</th>
-          <th scope="col" class="px-3 py-3 font-bold">Joined</th>
-          <% if @can_manage_members %><th scope="col" class="px-3 py-3 font-bold">Manage role</th><% end %>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-rule/70">
-        <% @memberships.each do |membership| %>
-          <tr>
-            <th scope="row" class="px-3 py-4 font-bold text-ink">
-              <% history_policy = MembershipPolicy.new(current_user, @organization, membership) %>
-              <% if history_policy.view_attendance_history? %>
-                <%= link_to membership.user.name, organization_member_path(@organization, membership), class: "text-link" %>
-              <% else %>
-                <%= membership.user.name %>
-              <% end %>
-            </th>
-            <td class="px-3 py-4 text-ink-soft"><%= membership.user.email_address %></td>
-            <td class="px-3 py-4"><span class="role-tag"><%= membership.role.humanize %></span></td>
-            <td class="px-3 py-4 text-ink-soft"><%= membership.created_at.to_date.to_fs(:long) %></td>
-            <% if @can_manage_members %>
-              <td class="px-3 py-4">
-                <% policy = MembershipPolicy.new(current_user, @organization, membership) %>
-                <% if policy.permitted_roles.any? %>
-                  <%= form_with model: membership, url: organization_member_path(@organization, membership), class: "flex items-center gap-2" do |form| %>
-                    <%= form.label :role, "Role for #{membership.user.name}", class: "sr-only" %>
-                    <%= form.select :role, options_for_select(policy.permitted_roles.map { |role| [ role.humanize, role ] }, membership.role), {}, class: "border border-rule bg-sheet px-2 py-1.5 text-sm focus:outline-2 focus:outline-offset-2 focus:outline-moss/50" %>
-                    <%= form.submit "Update", class: "text-link cursor-pointer font-bold" %>
-                  <% end %>
-                <% else %>
-                  <span class="text-xs text-ink-soft">Managed by an owner</span>
-                <% end %>
-                <% if policy.remove? %>
-                  <%= button_to "Remove", organization_member_path(@organization, membership), method: :delete,
-                    class: "mt-2 text-xs font-bold text-brick underline decoration-brick/40 underline-offset-4",
-                    form: { data: { turbo_confirm: "Remove #{membership.user.name} from #{@organization.name}? This removes them from the roster." } } %>
-                <% end %>
-              </td>
-            <% end %>
+      <table class="record-table">
+        <thead>
+          <tr class="border-b-2 border-ink">
+            <th scope="col">Member</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Joined</th>
+            <% if @can_manage_members %><th scope="col">Manage role</th><% end %>
           </tr>
-        <% end %>
-      </tbody>
+        </thead>
+        <tbody class="divide-y divide-rule/70">
+          <% @memberships.each do |membership| %>
+            <tr>
+              <th scope="row" data-label="Member" class="font-bold text-ink">
+                <% history_policy = MembershipPolicy.new(current_user, @organization, membership) %>
+                <% if history_policy.view_attendance_history? %>
+                  <%= link_to membership.user.name, organization_member_path(@organization, membership), class: "text-link" %>
+                <% else %>
+                  <%= membership.user.name %>
+                <% end %>
+              </th>
+              <td data-label="Email" class="text-ink-soft"><%= membership.user.email_address %></td>
+              <td data-label="Role"><span class="role-tag"><%= membership.role.humanize %></span></td>
+              <td data-label="Joined" class="text-ink-soft"><%= membership.created_at.to_date.to_fs(:long) %></td>
+              <% if @can_manage_members %>
+                <td class="manage-role">
+                  <% policy = MembershipPolicy.new(current_user, @organization, membership) %>
+                  <% if policy.permitted_roles.any? %>
+                    <%= form_with model: membership, url: organization_member_path(@organization, membership), class: "role-editor" do |form| %>
+                      <%= form.label :role, "Role for #{membership.user.name}", for: "role-#{membership.id}", class: "sr-only" %>
+                      <%= form.select :role, options_for_select(policy.permitted_roles.map { |role| [ role.humanize, role ] }, membership.role), {}, id: "role-#{membership.id}", class: "form-input" %>
+                      <%= form.submit "Update", class: "text-link" %>
+                    <% end %>
+                  <% else %>
+                    <span class="text-xs text-ink-soft">Managed by an owner</span>
+                  <% end %>
+                  <% if policy.remove? %>
+                    <%= button_to "Remove", organization_member_path(@organization, membership), method: :delete,
+                      class: "text-sm font-bold text-error underline decoration-error/40 underline-offset-4",
+                      form: { data: { turbo_confirm: "Remove #{membership.user.name} from #{@organization.name}? This removes them from the roster." } } %>
+                  <% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
       </table>
       <%= render "shared/pagination", paginator: @paginator %>
     <% else %>
-      <div class="border-l-4 border-amber bg-amber-pale/35 px-4 py-3">
+      <div class="border-l-4 border-control bg-quiet px-4 py-3">
         <p class="font-bold">No members match that search.</p>
         <p class="mt-1 text-sm text-ink-soft">Try another name, email, or role.</p>
       </div>

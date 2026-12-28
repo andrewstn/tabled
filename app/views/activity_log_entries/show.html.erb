@@ -3,12 +3,11 @@
 <article class="binder-page w-full">
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
-    <span>Current semester · <%= current_semester_label %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 border-b-2 border-ink/20 px-5 py-6 sm:px-8">
+  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
     <div>
-      <h1 class="mt-2 text-3xl font-semibold sm:text-4xl">Log book</h1>
+      <h1>Log book</h1>
       <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">A record of important changes across this organization.</p>
     </div>
     <div class="text-sm">
@@ -16,7 +15,7 @@
     </div>
   </header>
 
-  <section class="border-b border-rule px-5 py-5 sm:px-8" aria-label="Log book filters">
+  <section class="filter-bar" aria-label="Log book filters">
     <%= form_with url: organization_log_book_path(@organization), method: :get, class: "grid gap-4 sm:grid-cols-[16rem_auto] sm:items-end" do |form| %>
       <div>
         <%= form.label :action_filter, "Activity type", class: "form-label" %>
@@ -33,13 +32,13 @@
 
   <section class="workspace-section" aria-labelledby="activity-entries">
     <div class="workspace-section-heading">
-      <h2 id="activity-entries" class="text-2xl font-semibold">Organization record</h2>
+      <h2 id="activity-entries">Organization record</h2>
     </div>
 
     <% if @activity_log_entries.any? %>
-      <ol class="mt-6 divide-y divide-rule border-y border-rule">
+      <ol class="divide-y divide-rule border-b border-rule">
         <% @activity_log_entries.each do |entry| %>
-          <li class="grid gap-3 py-4 sm:grid-cols-[10rem_1fr]">
+          <li class="log-entry">
             <div class="text-xs text-ink-soft">
               <p class="font-bold uppercase tracking-wide"><%= entry.category_label %></p>
               <p class="mt-1"><%= entry.occurred_at.to_fs(:long) %></p>
@@ -62,7 +61,7 @@
 
       <%= render "shared/pagination", paginator: @paginator %>
     <% else %>
-      <div class="mt-6 border-l-4 border-amber bg-amber-pale/35 px-4 py-3">
+      <div class="mt-6 border-l-4 border-control bg-quiet px-4 py-3">
         <p class="font-bold">No notes in the log book yet.</p>
         <p class="mt-1 text-sm text-ink-soft">Recent changes will appear here as officers manage the workspace.</p>
       </div>

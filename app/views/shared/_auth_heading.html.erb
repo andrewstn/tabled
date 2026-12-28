@@ -3,5 +3,5 @@
     <p class="eyebrow"><%= eyebrow %></p>
   <% end %>
   <h1 class="auth-title"><%= title %></h1>
-  <p class="auth-copy"><%= description %></p>
+  <% if local_assigns[:description].present? %><p class="auth-copy"><%= description %></p><% end %>
 </div>

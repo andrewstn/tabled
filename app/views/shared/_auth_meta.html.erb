@@ -1,5 +1,4 @@
-<div class="document-meta">
-  <span>Tabled</span>
-  <span>Current semester · <%= current_semester_label %></span>
-  <% if context.present? %><span><%= context %></span><% end %>
-</div>
+<% content_for :auth_meta do %>
+  <span class="term"><span class="sr-only">Current semester</span><%= current_semester_label %></span>
+<% end %>
+<% if context.present? %><p class="eyebrow"><%= context %></p><% end %>

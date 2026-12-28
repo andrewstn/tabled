@@ -1,13 +1,1 @@
-<svg width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Tabled" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="84" fill="#fffdf6"/>
-  <rect x="28" y="28" width="456" height="456" rx="62" fill="none" stroke="#c9bda9" stroke-width="24"/>
-  <text
-    x="256"
-    y="354"
-    fill="#48503b"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="302"
-    font-weight="700"
-    letter-spacing="-18"
-    text-anchor="middle">T</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Tabled"><rect width="128" height="128" rx="14" fill="#303032"/><rect x="4" y="4" width="120" height="120" rx="10" fill="#FCFBF7"/><path transform="translate(64 64) scale(1) translate(-65 -64)" fill="#BB0000" d="M22 16H120L111 50H90L91.5 37H80L66.5 86Q64 95 73 95H79L74.5 112H16L20.5 95H24Q32 95 34.5 86L48 37H40L34.5 50H12.5Z"/></svg>

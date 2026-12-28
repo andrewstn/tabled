@@ -1,0 +1,13 @@
+<article class="event-row">
+  <%= render "events/date", event: event, past: false %>
+  <div>
+    <h3><%= link_to event.title, organization_event_path(@organization, event), class: "story-link" %></h3>
+    <p class="event-when"><%= event.starts_at.strftime("%a, %-I:%M %p") %><% if event.location.present? %> · <%= event.location %><% end %></p>
+    <p class="mt-1 text-sm text-ink-soft">
+      <%= pluralize(event.attending_count, "member") %> attending
+      <% if event.capacity.present? %> · <%= event.capacity %> spots total<% end %>
+      <% if event.rsvp_deadline_passed? %> · RSVPs closed<% end %>
+    </p>
+  </div>
+  <% if rsvp %><span class="role-tag"><%= rsvp.status.humanize %></span><% end %>
+</article>

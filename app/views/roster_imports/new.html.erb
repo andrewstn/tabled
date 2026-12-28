@@ -1,18 +1,22 @@
 <% content_for :title, "Import roster · #{@organization.name} · Tabled" %>
 
-<article class="binder-page mx-auto w-full max-w-4xl">
+<article id="roster-import" class="binder-page mx-auto w-full max-w-4xl">
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span><%= link_to "Member roster", organization_members_path(@organization), class: "text-link" %></span>
     <span>Roster import</span>
   </div>
 
-  <header class="border-b-2 border-ink/20 px-5 py-6 sm:px-8">
-    <h1 class="mt-2 text-3xl font-semibold sm:text-4xl">Import roster</h1>
+  <header class="page-heading">
+    <h1>Import roster</h1>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">Upload a CSV with name, email, and role. Valid rows create pending invitations; emails are not sent automatically.</p>
   </header>
 
-  <section class="p-5 sm:p-8">
+  <% if request.format.turbo_stream? && flash[:alert] %>
+    <p class="form-note" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <section class="workspace-section">
     <%= form_with url: organization_roster_import_path(@organization), scope: :roster_import, multipart: true, class: "space-y-5" do |form| %>
       <div>
         <%= form.label :csv_file, "Roster CSV", class: "form-label" %>
@@ -20,7 +24,7 @@
         <p class="mt-2 text-xs leading-5 text-ink-soft">Expected columns: <span class="font-bold">name</span>, <span class="font-bold">email</span>, <span class="font-bold">role</span>. Role defaults to member when blank. Owner rows are rejected.</p>
       </div>
 
-      <div class="border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm leading-6 text-ink-soft">
+      <div class="border-l-4 border-control bg-quiet px-4 py-3 text-sm leading-6 text-ink-soft">
         Rows that already belong to the organization or already have a pending invitation will be skipped.
       </div>
 
@@ -34,36 +38,36 @@
   <% if @result %>
     <section class="border-t border-rule p-5 sm:p-8" aria-labelledby="import-results">
       <div class="workspace-section-heading">
-        <h2 id="import-results" class="text-2xl font-semibold">Import results</h2>
+        <h2 id="import-results">Import results</h2>
       </div>
 
-      <p class="mt-4 text-sm leading-6 text-ink-soft">
+      <p role="status" class="mt-4 text-sm leading-6 text-ink-soft">
         <%= pluralize(@result.created_count, "invitation") %> created ·
         <%= pluralize(@result.skipped_count, "row") %> skipped ·
         <%= pluralize(@result.invalid_count, "row") %> invalid
       </p>
 
-      <div class="mt-6 overflow-x-auto">
-        <table class="w-full min-w-[46rem] border-collapse text-left text-sm">
+      <div class="mt-4">
+        <table class="record-table">
           <thead>
-            <tr class="border-b-2 border-ink/20 text-xs text-ink-soft">
-              <th scope="col" class="px-3 py-3 font-bold">Row</th>
-              <th scope="col" class="px-3 py-3 font-bold">Name</th>
-              <th scope="col" class="px-3 py-3 font-bold">Email</th>
-              <th scope="col" class="px-3 py-3 font-bold">Role</th>
-              <th scope="col" class="px-3 py-3 font-bold">Status</th>
-              <th scope="col" class="px-3 py-3 font-bold">Note</th>
+            <tr class="border-b-2 border-ink">
+              <th scope="col">Row</th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Status</th>
+              <th scope="col">Note</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-rule/70">
             <% @result.rows.each do |row| %>
               <tr>
-                <td class="px-3 py-4"><%= row.number %></td>
-                <td class="px-3 py-4"><%= row.name.presence || "—" %></td>
-                <td class="px-3 py-4"><%= row.email.presence || "—" %></td>
-                <td class="px-3 py-4"><%= row.role.presence || "—" %></td>
-                <td class="px-3 py-4"><span class="role-tag"><%= row.status.to_s.humanize %></span></td>
-                <td class="px-3 py-4 text-ink-soft"><%= row.message %></td>
+                <td data-label="Row"><%= row.number %></td>
+                <td data-label="Name"><%= row.name.presence || "—" %></td>
+                <td data-label="Email"><%= row.email.presence || "—" %></td>
+                <td data-label="Role"><%= row.role.presence || "—" %></td>
+                <td data-label="Status"><span class="role-tag"><%= row.status.to_s.humanize %></span></td>
+                <td data-label="Note" class="text-ink-soft"><%= row.message %></td>
               </tr>
             <% end %>
           </tbody>

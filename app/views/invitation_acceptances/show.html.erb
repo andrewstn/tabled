@@ -8,17 +8,17 @@
 
   <div class="p-6 sm:p-9">
     <p class="eyebrow">You’re invited</p>
-    <h1 class="mt-2 text-3xl font-semibold">Join <%= @invitation.organization.name %></h1>
+    <h1>Join <%= @invitation.organization.name %></h1>
     <p class="mt-3 max-w-xl leading-7 text-ink-soft"><%= @invitation.invited_by.name %> invited <%= @invitation.email %> to join as <%= @invitation.role.humanize.downcase %>.</p>
 
     <div class="mt-8 border-y border-rule py-6">
       <% if @invitation.expired? %>
-        <p class="font-bold text-brick">This invitation has expired.</p>
+        <p class="font-bold text-error">This invitation has expired.</p>
         <p class="mt-1 text-sm text-ink-soft">Ask an owner or officer for a new invitation.</p>
       <% elsif @invitation.revoked? %>
-        <p class="font-bold text-brick">This invitation is no longer active.</p>
+        <p class="font-bold text-error">This invitation is no longer active.</p>
       <% elsif @invitation.accepted? %>
-        <p class="font-bold text-moss-dark">This invitation has already been accepted.</p>
+        <p class="font-bold text-ink">This invitation has already been accepted.</p>
       <% elsif authenticated? && current_user.email_address.casecmp?(@invitation.email) %>
         <%= button_to "Join #{@invitation.organization.name}", invitation_acceptance_path(params[:token]), method: :patch, class: "button-primary" %>
       <% elsif authenticated? %>

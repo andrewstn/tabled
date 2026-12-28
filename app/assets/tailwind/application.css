@@ -1,67 +1,414 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f1eadb;
-  --color-paper-deep: #e3d8c4;
-  --color-sheet: #fffdf6;
-  --color-ink: #302e29;
-  --color-ink-soft: #6d685e;
-  --color-rule: #c9bda9;
-  --color-moss: #667052;
-  --color-moss-dark: #48503b;
-  --color-olive-pale: #dfe1cd;
-  --color-amber: #a66f2d;
-  --color-amber-pale: #f2dfb9;
-  --color-brick: #955443;
-  --color-brick-pale: #ead0c7;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  --color-paper: #f2f1ee;
+  --color-paper-deep: #d6d6d4;
+  --color-sheet: #fcfbf7;
+  --color-ink: #232323;
+  --color-ink-soft: #555557;
+  --color-rule: #bdbdba;
+  --color-control: #757575;
+  --color-quiet: #ececea;
+  --color-accent: #b00;
+  --color-accent-dark: #8c0000;
+  --color-error: #800f18;
+  --color-error-pale: #f8eeeb;
 }
 
 @layer base {
-  html {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Source Sans 3", "Atkinson Hyperlegible", sans-serif;
-  }
-
-  button, input, textarea, select { font: inherit; }
-
+  html { @apply bg-paper text-ink; }
+  body { overflow-wrap: anywhere; }
   h1, h2, h3 {
-    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-    letter-spacing: 0;
+    @apply font-serif font-bold;
+    line-height: 1.12;
+    letter-spacing: -.035em;
   }
-
-  ::selection { @apply bg-amber-pale text-ink; }
+  h1, h2 { color: #171717; }
+  button, input, textarea, select { font: inherit; max-width: 100%; }
+  button, summary, [type=submit], [type=checkbox], label[for] { cursor: pointer; }
+  button, [type=submit] { min-height: 2.75rem; white-space: normal; }
+  input[type=checkbox] { accent-color: var(--color-accent); flex: none; width: 1.2rem; height: 1.2rem; }
+  fieldset, form { min-width: 0; }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+  :is(a, button, input, select, textarea, summary) { scroll-margin: 1rem; }
+  ::selection { @apply bg-paper-deep text-ink; }
 }
 
 @layer components {
-  .paper-panel { @apply border border-rule bg-sheet shadow-[2px_3px_0_rgba(93,77,50,0.09)]; }
-  .auth-card { @apply w-full max-w-2xl border border-rule bg-sheet p-7 shadow-[2px_3px_0_rgba(93,77,50,0.09)] sm:p-10; }
-  .auth-sheet { @apply w-full max-w-5xl overflow-hidden border-l-4 border-l-moss border-y border-r border-rule bg-sheet shadow-[2px_3px_0_rgba(93,77,50,0.09)]; }
-  .auth-note { @apply border-b border-rule bg-amber-pale/25 p-6 md:border-r md:border-b-0 md:p-8; }
-  .auth-form { @apply p-6 sm:p-8 md:p-10; }
-  .document-meta { @apply flex flex-wrap gap-x-6 gap-y-1 border-b border-rule bg-paper-deep/35 px-6 py-2.5 text-xs font-semibold text-ink-soft; }
-  .eyebrow { @apply text-xs font-bold text-moss-dark; }
-  .auth-title { @apply text-3xl font-semibold leading-tight text-ink; }
-  .auth-copy { @apply mt-2 max-w-xl leading-7 text-ink-soft; }
-  .form-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
-  .form-input { @apply w-full border border-rule bg-sheet px-3 py-2.5 text-ink outline-none transition placeholder:text-ink-soft/50 focus:border-moss-dark focus:outline-2 focus:outline-offset-2 focus:outline-moss/40; }
-  .button-primary { @apply inline-flex cursor-pointer items-center justify-center border border-moss-dark bg-moss px-4 py-2.5 text-sm font-bold text-white shadow-[1px_1px_0_#48503b] transition hover:bg-moss-dark focus:outline-2 focus:outline-offset-2 focus:outline-moss active:translate-x-px active:translate-y-px active:shadow-none; }
-  .button-secondary { @apply inline-flex cursor-pointer items-center justify-center border border-rule bg-sheet px-3 py-2 text-sm font-bold text-ink shadow-[1px_1px_0_#c9bda9] hover:border-moss focus:outline-2 focus:outline-offset-2 focus:outline-moss/50; }
-  .text-link { @apply font-bold text-moss-dark underline decoration-moss/50 underline-offset-4 hover:decoration-moss-dark focus:outline-2 focus:outline-offset-2 focus:outline-moss/50; }
-  .binder-page { @apply border-l-4 border-l-moss border-y border-r border-rule bg-sheet shadow-[2px_3px_0_rgba(93,77,50,0.09)]; }
-  .section-heading { @apply border-b border-rule pb-2 text-xl font-semibold text-ink; }
-  .desk-label { @apply inline-block border-b-2 border-amber bg-amber-pale/35 px-2 py-1 text-xs font-bold text-ink-soft; }
-  .ruled-list { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 2.15rem, rgb(201 189 169 / 0.55) 2.15rem, rgb(201 189 169 / 0.55) calc(2.15rem + 1px)); }
-  .flash-note { @apply relative max-w-xl border bg-sheet px-4 py-3 text-sm shadow-[2px_2px_0_rgba(93,77,50,0.10)]; }
-  .flash-note::before { content: ""; @apply absolute -top-1 left-5 size-2 rounded-full; }
-  .flash-alert { @apply border-brick/60 text-brick; }
-  .flash-alert::before { @apply bg-brick; }
-  .flash-notice { @apply border-moss/60 text-moss-dark; }
-  .flash-notice::before { @apply bg-moss; }
-  .form-note { @apply border-l-2 border-brick bg-brick-pale/45 px-4 py-3 text-sm text-brick; }
-  .workspace-section { @apply p-5 sm:p-8; }
-  .workspace-section-heading { @apply border-b border-rule pb-4; }
-  .role-tag { @apply relative inline-flex shrink-0 items-center whitespace-nowrap border border-moss/35 bg-olive-pale px-2.5 py-1 text-xs font-bold leading-5 text-moss-dark; }
-  .member-row { @apply flex min-h-14 items-center justify-between gap-5 px-3 py-3 text-sm; }
-  .organization-row { @apply flex min-h-12 items-center justify-between gap-4 border-b border-rule/70 px-2 py-2.5 hover:bg-olive-pale/45 focus:outline-2 focus:outline-offset-2 focus:outline-moss/50; }
-  .event-row { @apply flex items-center gap-4 px-2 py-4 sm:gap-5 sm:px-3; }
-  .event-date { @apply flex size-14 shrink-0 flex-col items-center justify-center border border-rule bg-paper-deep/35 text-center; }
+  .sheet {
+    --gutter: clamp(1rem, 2.8vw, 2.5rem);
+    @apply mx-auto min-h-screen bg-sheet;
+    max-width: 90rem;
+    padding: 0 var(--gutter) 3rem;
+  }
+  .masthead { @apply flex items-center justify-between gap-2 border-b-[3px] border-ink py-2; }
+  .identity { @apply flex shrink-0 whitespace-nowrap items-baseline gap-5; }
+  .wordmark {
+    font: bold italic clamp(1.95rem, 3.8vw, 3rem)/1 var(--font-serif);
+    color: #111;
+    letter-spacing: -.055em;
+    -webkit-text-stroke: .046em;
+    padding: 0 .09em .07em 0;
+  }
+  .brand-mark {
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+    margin-right: .2em;
+    vertical-align: -.02em;
+  }
+  .tagline { @apply hidden text-lg lg:inline; }
+  .account { @apply flex min-w-0 items-center gap-x-6; }
+  .account a, .account button { @apply flex min-h-11 items-center font-medium; }
+  .account :is(a,button):hover, .section-nav a:hover, .story-link:hover {
+    @apply text-accent-dark underline underline-offset-4;
+  }
+  .folders { @apply flex items-end justify-between pt-3; box-shadow: inset 0 -2px var(--color-ink); }
+  .folder-strip { @apply flex items-end overflow-x-auto; scrollbar-width: thin; }
+  .folder-tab, .term {
+    @apply relative isolate inline-flex min-h-11 shrink-0 items-center justify-center font-serif font-bold;
+    padding: .5rem 1.55rem;
+    font-size: clamp(.95rem, 1.5vw, 1.25rem);
+    letter-spacing: -.035em;
+  }
+  .folder-tab { max-width: min(25rem, 72vw); text-align: center; }
+  .folder-tab::before, .folder-tab[aria-current]::after, .term::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 2px;
+    background: var(--color-paper-deep);
+    clip-path: polygon(0 100%, 9px 5px, 11px 2px, 15px 0, calc(100% - 22px) 0, calc(100% - 17px) 3px, 100% 100%);
+  }
+  .folder-tab:hover { color: var(--color-accent-dark); }
+  .folder-tab:focus-visible { outline-offset: -5px; }
+  .folder-tab[aria-current]::before { background: var(--color-accent); inset-block-end: 0; }
+  .folder-tab[aria-current]::after { background: var(--color-sheet); inset: 2px 3px 0; }
+  .term { color: var(--color-accent); }
+  .term::before { transform: scaleX(-1); }
+  .demo-note, .flash-note { @apply mt-3 border-l-4 border-ink bg-quiet px-4 py-2 text-sm leading-5; }
+  .flash-alert, .form-note { @apply border-l-4 border-error bg-error-pale px-4 py-3 text-sm font-medium text-error; }
+  .flash-notice { @apply font-semibold; }
+  .content { @apply mx-auto mt-5; }
+  .content > * { margin-inline: auto; }
+  .binder-page, .paper-panel { @apply border-t-[6px] border-accent; }
+  .document-meta {
+    @apply flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-rule bg-quiet px-4 py-3 text-sm font-semibold text-ink-soft sm:px-8;
+  }
+  .document-meta .text-link { @apply text-ink hover:text-accent-dark; }
+  .binder-page h1, .paper-panel h1 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.08; font-weight: bold; }
+  .page-heading { @apply border-b-2 border-ink py-5; padding-inline: var(--gutter); }
+  .workspace-section { padding: 1.65rem var(--gutter); }
+  .workspace-section-heading { @apply border-b border-ink pb-2; }
+  .workspace-section-heading h2 { font-size: clamp(1.45rem, 2.5vw, 1.9rem); line-height: 1.2; }
+  .eyebrow { @apply text-sm font-bold; }
+  .form-label { @apply mb-1.5 block text-sm font-bold; }
+  .form-input {
+    @apply block min-h-12 w-full min-w-0 rounded-xs border border-control bg-white px-3 py-2 text-base text-ink placeholder:text-ink-soft;
+  }
+  .field_with_errors .form-input { @apply border-2 border-error; }
+  .button-primary, .button-secondary {
+    @apply inline-flex min-h-11 max-w-full items-center justify-center border px-4 py-2 text-center text-sm font-bold;
+  }
+  .button-primary { @apply border-accent bg-accent text-white hover:border-accent-dark hover:bg-accent-dark; }
+  .button-secondary { @apply border-control bg-sheet text-ink hover:border-ink hover:bg-quiet; }
+  .button-primary:disabled, .button-secondary:disabled { @apply cursor-not-allowed border-rule bg-quiet text-ink-soft; }
+  .text-link { @apply font-bold text-accent underline underline-offset-4 hover:text-accent-dark; }
+  .story-link { @apply text-ink; }
+  .role-tag { @apply inline-flex shrink-0 items-center text-sm font-semibold text-ink; }
+  .member-row, .organization-row { @apply flex min-h-12 items-center justify-between gap-4 border-b border-rule py-2; }
+  .organization-row { @apply flex-wrap gap-y-1 py-4 hover:bg-quiet; }
+  .organization-row > :first-child { @apply font-serif text-xl sm:text-2xl; }
+  .organization-row > :last-child { @apply ml-auto; }
+  .organization-row [aria-hidden] { @apply text-2xl text-accent; }
+  @media (width < 48rem) {
+    .wordmark { font-size: clamp(1.4rem, 7vw, 2.15rem); }
+    .account { @apply flex-wrap justify-end gap-x-3 text-sm; }
+    .account > span { @apply w-full truncate text-right text-xs; max-width: 48vw; }
+    .account a, .account button { @apply min-h-9; }
+    .folder-strip { @apply flex-1; }
+    .folder-tab { padding-inline: .85rem; font-size: .875rem; }
+    .folders .term { max-width: 5rem; padding-inline: .9rem; line-height: 1.1; text-align: center; }
+    @media (width < 32rem) {
+      .folders .term { width: 3.8rem; padding-inline: .5rem; }
+      .folder-tab { width: 56%; line-height: 1.2; }
+      .folder-tab span { @apply line-clamp-3; }
+      .folder-tab:first-child { width: 44%; }
+      .folder-tab:not(:first-child) { text-wrap: balance; }
+      .folder-tab, .term { min-height: 3.2rem; }
+    }
+    @media (width < 23rem) {
+      .folder-tab { font-size: .78rem; padding-inline: .6rem; }
+      .folder-tab:first-child { width: 47%; }
+      .folder-tab:not(:first-child) { width: 53%; }
+    }
+
+    .folders .term { font-size: .85rem; }
+    .demo-note { @apply px-2 text-xs leading-4; }
+    .workspace-section { padding: 1.25rem 0; }
+    .binder-page > header, .document-meta { padding-inline: 0; }
+    .document-meta { @apply gap-x-3 bg-transparent py-2; }
+    .content { @apply mt-3; }
+  }
+}
+
+/* The open semester binder */
+@layer components {
+  .club-heading { @apply border-t-[7px] border-accent pt-2; }
+  .club-heading h1 { font-size: clamp(2rem, 5.1vw, 4rem); line-height: 1.06; -webkit-text-stroke: .012em; }
+  .meeting-note { @apply mt-1 font-serif; font-size: clamp(1.1rem, 2vw, 1.6rem); line-height: 1.3; }
+  .section-nav { @apply mt-2 flex flex-wrap items-center gap-x-4 border-b-2 border-ink md:gap-x-8; }
+  .section-nav a { @apply flex min-h-11 items-center font-serif font-bold; font-size: clamp(1rem, 1.5vw, 1.25rem); letter-spacing: -.025em; }
+  .section-nav .role-tag { @apply ml-auto text-base font-normal; }
+  .overview-columns { @apply mt-6 grid gap-6; }
+  .record-heading { @apply flex flex-wrap items-baseline justify-between gap-x-3 border-b-[1.5px] border-ink pb-2; }
+  .record-heading h2 { font-size: clamp(1.6rem, 3.1vw, 2.6rem); }
+  .record-link { @apply font-serif text-base font-bold text-accent hover:underline hover:underline-offset-4; }
+  .record-section, .attention { @apply border-t border-ink pt-4; }
+  .follow-up { @apply py-3 leading-6; }
+  .record-section + .record-section { @apply mt-6; }
+  .record-section h2, .attention h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); }
+  .register .member-row { @apply font-serif text-lg md:text-xl; }
+  .overview .role-tag { @apply font-serif text-base font-normal md:text-lg; }
+  .overview .member-row .role-tag { @apply min-w-24; }
+  .event-row, .dated-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .25rem clamp(.8rem, 1.8vw, 1.6rem);
+  }
+  .event-row { padding-block: 1.1rem; }
+  .gatherings .event-row + .event-row { @apply border-t border-rule; }
+  .dated-title { grid-template-columns: auto minmax(0, 1fr); }
+  .event-row h3 { font-size: clamp(1.3rem, 2.1vw, 1.85rem); }
+  .event-when { @apply mt-1 font-serif leading-snug; font-size: clamp(1rem, 1.35vw, 1.18rem); }
+  .event-date {
+    @apply flex flex-col items-center border-r border-control font-serif font-bold text-accent uppercase;
+    width: clamp(3.4rem, 8vw, 6.5rem);
+    padding-right: clamp(.7rem, 1.5vw, 1.25rem);
+    font-size: clamp(1rem, 1.95vw, 1.6rem);
+    line-height: 1;
+  }
+  .event-date strong { font-size: 1.85em; font-variant-numeric: lining-nums; letter-spacing: -.055em; }
+  .event-date small { @apply mt-1 font-sans text-xs tracking-widest text-ink-soft; }
+  .event-date.past { @apply text-ink-soft; }
+  .notice { @apply py-5 font-serif text-lg leading-snug; }
+  .notice.pinned { @apply border-t-[6px] border-accent bg-quiet p-4; }
+  #published-bulletin .notice:not(.pinned) { @apply border-b border-rule; }
+  #published-bulletin .byline { @apply mt-2 border-0 pt-0 text-ink-soft; }
+  #published-bulletin .notice + .pinned { @apply mt-4; }
+  .notice h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+  .pin-label { @apply mb-1 font-bold text-accent; }
+  .byline { @apply mt-4 border-t border-control pt-2 font-sans text-sm leading-5; }
+  .bulletin .notice { @apply mt-4; }
+  @media (width >= 56rem) {
+    .overview-columns {
+      position: relative;
+      grid-template-columns: minmax(0, 61fr) minmax(0, 39fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 4%;
+    }
+    .overview-columns::before { content: ""; position: absolute; inset: 0 auto 0 60.56%; border-left: 1px solid; }
+    .attention { grid-area: 2 / 2; }
+    .register { grid-area: 2 / 1 / 4 / 2; @apply border-t border-ink pt-4; }
+    .club-records { grid-area: 3 / 2; }
+  }
+  @media (width < 56rem) {
+    .attention { order: 1; }
+    .register, .club-records { order: 2; }
+    .attention:has(ul) { @apply -order-1 border-t-0 border-l-4 border-ink bg-quiet px-3 py-2 text-sm; }
+    .attention:has(ul) h2 { @apply text-lg; }
+    .attention li { padding-block: .15rem; line-height: 1.35; }
+  }
+  @media (width < 40rem) {
+    .section-nav { @apply gap-x-3 py-1; }
+    .section-nav a { min-height: 2.5rem; font-size: .95rem; }
+    .section-nav .role-tag { font-size: .95rem; }
+    .overview-columns { @apply mt-4 gap-4; reading-flow: grid-rows; }
+    .record-heading h2 { font-size: clamp(1.25rem, 6.3vw, 1.65rem); }
+    .record-heading { gap: .3rem; }
+    .gatherings { display: contents; }
+    .gatherings .event-row { padding-block: 0; }
+    .gatherings .event-row + .event-row { order: 1; padding-block-start: 1rem; }
+    .bulletin .notice { margin-top: .6rem; }
+    .event-row, .dated-title { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+    .event-row { @apply py-3; }
+    .event-row > .role-tag { grid-column: 2; font: bold .875rem var(--font-sans); }
+    .event-date { margin-top: .25rem; }
+    .event-when { @apply text-[.95rem]; }
+    .record-link { @apply text-sm; }
+  }
+}
+
+/* Involvement fair and account forms */
+@layer components {
+  .auth-page { padding-bottom: 1rem; }
+  .auth-page .masthead { @apply items-end pb-0; }
+  .auth-page .wordmark { font-size: clamp(2.75rem, 6.2vw, 5.5rem); padding-bottom: .14em; }
+  .auth-page .tagline { @apply font-bold md:inline; font-size: clamp(1rem, 2vw, 1.7rem); letter-spacing: -.035em; }
+  .auth-page .term { @apply text-ink; font-size: clamp(1.05rem, 2.2vw, 1.9rem); }
+  .auth-page .term::before { inset-block-end: 0; border-radius: 1.4rem 1.4rem 0 0; }
+  @media (width < 26rem) {
+    .auth-page .wordmark { font-size: min(11vw, 2.75rem); }
+    .auth-page .term { padding-inline: 1rem; font-size: 1rem; }
+  }
+  .auth-page .content { @apply mt-3; }
+  .auth-title { font-size: clamp(2.2rem, 4.1vw, 3.4rem); letter-spacing: -.05em; }
+  .auth-copy { @apply mt-2 leading-6 text-ink-soft; }
+  .auth-sheet { @apply max-w-xl pt-5; }
+  .auth-sheet .eyebrow { @apply mb-2 text-accent; }
+  .sign-in { @apply grid items-center; }
+  .member-access { @apply py-6; }
+  .member-access .auth-form { @apply mx-auto w-full max-w-[28.75rem]; }
+  .access-fields { @apply mt-7 grid gap-6; }
+  .access-fields .form-label { @apply mb-2 text-lg; }
+  .access-fields .form-input { @apply rounded-sm border-2 border-ink; }
+  .access-fields .form-input:focus-visible { border-color: var(--color-control); outline-width: 2px; }
+  .access-fields .button-primary { @apply min-h-14 w-full text-2xl; }
+  .account-link { @apply mt-6 flex flex-wrap items-center justify-between gap-x-2 font-bold; }
+  .account-link a { @apply inline-flex min-h-11 items-center; }
+  .fair { @apply flex flex-col items-center; }
+  .fair img { width: 100%; max-width: 30rem; height: auto; object-fit: contain; }
+  .demo-ticket {
+    @apply flex w-full max-w-[29rem] flex-wrap items-center justify-center gap-x-3 border-t-[3px] border-dotted border-ink py-2;
+  }
+  .demo-ticket svg { @apply w-11 text-accent; }
+  .demo-ticket strong { @apply font-serif text-xl tracking-tight; }
+  .demo-ticket button::after { content: " →" / ""; }
+  @media (width >= 52rem) {
+    .sign-in { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
+    .member-access {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      align-items: center;
+      align-self: stretch;
+      padding-inline-start: var(--gutter);
+      margin-block: 1.25rem;
+      border-left: 1px solid var(--color-ink);
+    }
+    .fair { grid-area: 1 / 1; padding-right: 1.4rem; }
+    .fair img { max-width: none; max-height: max(22rem, calc(100svh - 14rem)); }
+    .demo-ticket { @apply order-last mt-3 max-w-none flex-nowrap; }
+    .demo-ticket strong { font-size: clamp(1.05rem, 2vw, 1.8rem); }
+    .demo-ticket svg { width: clamp(2.6rem, 5vw, 4.8rem); }
+    .demo-ticket form { @apply ml-auto; }
+    .demo-ticket button { font-size: clamp(.95rem, 1.35vw, 1.22rem); }
+    .access-fields { gap: clamp(1.25rem, 4vh, 2.25rem); margin-top: clamp(1.75rem, 5vh, 3rem); }
+    .access-fields .form-label { @apply text-xl; }
+    .member-access .auth-title { font-size: clamp(2rem, 4.15vw, 3.65rem); -webkit-text-stroke: .012em; }
+    .member-access .account-link { margin-top: clamp(1.5rem, 5vh, 3rem); }
+    .account-link { font-size: clamp(1rem, 1.3vw, 1.15rem); }
+  }
+  @media (width >= 52rem) and (height < 45rem) {
+    .auth-page .wordmark { font-size: 3.6rem; }
+    .member-access { margin-block: .5rem; padding-block: .5rem; }
+    .access-fields { @apply mt-5 gap-5; }
+    .member-access .account-link { @apply mt-4; }
+  }
+}
+
+/* Roll call */
+@layer components {
+  .filter-bar { @apply border-b border-rule bg-quiet px-4 py-4 sm:px-8; }
+  .filter-bar .button-primary { @apply min-h-12; }
+  .sheet-filters { @apply grid grid-cols-2 items-end gap-3 md:grid-cols-[1fr_10.5rem_10rem_auto]; }
+  .sheet-filters > * { min-width: 0; }
+  .sheet-filters > :first-child, .sheet-filters .button-primary { @apply col-span-full md:col-span-1; }
+  .attendance-row {
+    @apply grid items-start gap-x-6 gap-y-3 border-control py-5;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .attendance-row h3 { @apply text-2xl; }
+  .statuses { @apply mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft; }
+  .statuses > span { @apply flex flex-wrap items-baseline; }
+  .mark-options { @apply mt-1 grid grid-cols-4 gap-1 sm:gap-2; }
+  .mark-options button { @apply px-1; }
+  .mark-options button[aria-pressed=true] { @apply border-ink bg-ink text-white; }
+  .marking { min-width: 0; }
+  .mark-status { margin-top: .7rem; }
+  @media (width >= 48rem) {
+    .attendance-row { grid-template-columns: minmax(0, 1fr) minmax(22rem, 52%); }
+    .marking { @apply border-l border-rule pl-5; }
+  }
+  @media (width >= 74rem) {
+    .attendance-row { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); align-items: center; }
+    .marking form { @apply grid grid-cols-[minmax(0,1fr)_22rem] items-end gap-4; }
+    .marking .form-label { grid-area: 1 / 1; margin: 0; }
+    .marking input:not([type=hidden]) { grid-area: 2 / 1; }
+    .marking fieldset { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+    .marking .button-secondary { min-height: 3rem; }
+    .mark-options { margin-top: 1rem; }
+  }
+  @media (width < 48rem) {
+    .filter-bar { @apply bg-transparent px-0; }
+    .attendance-sheet > header { padding-block: 1rem; }
+    .attendance-sheet > header > div { @apply gap-3; }
+    .attendance-sheet .button-secondary { @apply text-sm; }
+    .sheet-filters select { padding-inline: .4rem; }
+  }
+  @media (width < 23rem) {
+    .mark-options { @apply grid-cols-2; }
+    .sheet-filters { @apply grid-cols-1; }
+  }
+}
+
+/* Registers and records */
+@layer components {
+  .club-details { @apply mt-4 grid gap-2 text-sm; }
+  .club-details > div { @apply grid grid-cols-[8rem_1fr] gap-1; }
+  .log-entry { @apply grid gap-x-6 gap-y-2 py-5 sm:grid-cols-[11rem_1fr]; }
+  .log-entry > :first-child { @apply flex flex-wrap justify-between gap-x-3 sm:block sm:border-r sm:border-rule; }
+  .log-entry > :first-child > :first-child { @apply text-ink; }
+  .tools { position: relative; }
+  .tools summary::after { content: "+" / ""; margin-left: .75rem; }
+  .tools[open] summary::after { content: "−" / ""; }
+  .tool-menu { @apply absolute right-0 z-10 mt-1 w-64 border border-ink bg-sheet px-4 py-2; }
+  .tool-menu a { @apply flex min-h-11 items-center; }
+  .page-links { @apply flex max-w-full flex-wrap items-center gap-1; }
+  .page-links > * { @apply inline-flex min-h-11 items-center; padding-inline: .65rem; }
+  .role-editor { @apply inline-flex items-center gap-3; }
+  .role-editor input { flex: none; white-space: nowrap; }
+  .role-editor select { @apply w-auto min-w-32; }
+  .record-table { @apply w-full border-collapse text-left text-sm tabular-nums; }
+  .record-table thead { @apply bg-quiet; }
+  .record-table :is(th,td) { @apply px-3 py-3; }
+  .record-table tbody tr:hover { @apply bg-paper; }
+  .record-table tbody th { @apply font-serif text-lg leading-tight; }
+  .record-table tbody th a { color: var(--color-ink); }
+  .record-table .manage-role { width: 19rem; }
+  .record-table .manage-role > form { display: inline-flex; vertical-align: middle; }
+  .record-table .manage-role button { @apply ml-3; }
+  .report-totals { @apply grid grid-cols-2 gap-x-8 gap-y-5 py-5; }
+  .report-figure { @apply mt-1 font-serif text-4xl font-bold leading-none tabular-nums; }
+  @media (width < 64rem) {
+    .record-table, .record-table tbody { display: block; }
+    .record-table thead { @apply sr-only; }
+    .record-table tbody tr { @apply block border-b border-control py-4; }
+    .record-table tbody :is(th,td) { @apply block w-full px-0 py-1; }
+    .record-table tbody th { @apply mb-2 text-xl; }
+    .record-table tbody td:not(.manage-role) {
+      display: grid;
+      grid-template-columns: min(37%, 9rem) minmax(0, 1fr);
+      column-gap: .6rem;
+    }
+    .record-table tbody td::before {
+      content: attr(data-label);
+      @apply font-medium text-ink-soft;
+    }
+    .record-table tbody .manage-role::before { display: none; }
+    .record-table .manage-role { width: 100%; }
+  }
+  @media (width < 48rem) {
+    .tools[open] { width: 100%; }
+    .tool-menu { position: static; width: 100%; }
+    .page-links > * { padding-inline: .5rem; }
+    .club-details > div { @apply flex flex-wrap gap-x-3; }
+  }
 }

@@ -1,0 +1,4 @@
+<%# The import returns the results immediately, without a redirect. %>
+<%= turbo_stream.replace "roster-import" do %>
+  <%= render template: "roster_imports/new", formats: [:html], layout: false %>
+<% end %>
