@@ -39,7 +39,7 @@ The application goes beyond simple CRUD with role-based access, organization sco
 ## Tech stack
 
 - Ruby 3.4.9
-- Rails 8.1.3
+- Rails 8.1.4.1
 - PostgreSQL
 - Hotwire: Turbo and Stimulus
 - Tailwind CSS via `tailwindcss-rails`
