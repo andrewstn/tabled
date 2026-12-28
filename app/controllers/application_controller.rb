@@ -39,17 +39,15 @@ class ApplicationController < ActionController::Base
   end
 
   def public_demo_mode?
-    ActiveModel::Type::Boolean.new.cast(ENV.fetch("TABLED_PUBLIC_DEMO", "false"))
+    current_user&.demo_account?
   end
 
   def prevent_public_demo_mutation
     return unless public_demo_mode?
-    return unless authenticated?
-    return unless current_user.demo_account?
     return if request.get? || request.head?
-    return if controller_path == "sessions"
+    return if controller_path == "sessions" && action_name == "destroy"
 
-    redirect_back fallback_location: root_path, alert: "Public demo mode keeps this workspace read-only so it stays intact for everyone."
+    redirect_back fallback_location: root_path, status: :see_other, alert: "Public demo mode keeps this workspace read-only so it stays intact for everyone."
   end
 
   def terminate_session

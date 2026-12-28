@@ -1,5 +1,6 @@
 class AnnouncementPolicy
   def initialize(user, organization, announcement = nil)
+    @user = user
     @membership = user.memberships.find_by(organization: organization)
     @announcement = announcement
   end
@@ -17,11 +18,11 @@ class AnnouncementPolicy
   end
 
   def create?
-    manager?
+    manager? && !@user.demo_account?
   end
 
   def update?
-    manager? && announcement_in_organization?
+    create? && announcement_in_organization?
   end
 
   def destroy?

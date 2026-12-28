@@ -54,13 +54,50 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "[role='alert']", text: "That email and password did not match."
   end
 
+  test "enters the seeded workspace without credentials or a client-selected user" do
+    users(:owner).update!(demo_account: true)
+    get new_session_path
+    assert_select "form[action=?][method=post] button", demo_session_path, text: "Enter demo workspace"
+    assert_not_includes response.body, "demo-owner@example.test"
+    assert_not_includes response.body, "tabled-demo-password"
+
+    post demo_session_path, params: { user_id: users(:member).id }
+    assert_redirected_to organization_path(organizations(:film_society))
+    follow_redirect!
+    assert_response :success
+    assert_equal users(:owner).id, session[:user_id]
+  end
+
+  test "previously seeded demo passwords no longer start a member session" do
+    users(:owner).update!(demo_account: true)
+    post session_path, params: { email_address: users(:owner).email_address, password: "password1234" }
+
+    assert_response :unprocessable_entity
+    assert_nil session[:user_id]
+  end
+
+  test "demo entry requires a demo owner" do
+    users(:member).update!(demo_account: true)
+    get new_session_path
+    assert_select "form[action=?]", demo_session_path, count: 0
+
+    post demo_session_path
+    assert_redirected_to new_session_path
+    assert_nil session[:user_id]
+  end
+
+  test "demo entry preserves a signed-in member's session" do
+    users(:owner).update!(demo_account: true)
+    post session_path, params: { email_address: users(:member).email_address, password: "password1234" }
+    post demo_session_path
+    assert_redirected_to root_path
+    assert_equal users(:member).id, session[:user_id]
+  end
+
   test "connects sign-in and account creation paths" do
     get new_session_path
     assert_select "aside[aria-label='About member access'] a[href=?]", new_user_path, text: /Create your account/
     assert_select "input[aria-describedby='signin-email-hint']"
-    assert_select "p", text: "Demo workspace"
-    assert_select "dd", text: "demo-owner@example.test"
-    assert_select "dd", text: "tabled-demo-password"
 
     get new_user_path
     assert_select "aside[aria-label='About Tabled accounts'] a[href=?]", new_session_path, text: /member sign-in/
