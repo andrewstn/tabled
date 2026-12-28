@@ -6,15 +6,12 @@
     <span><%= link_to "Member roster", organization_members_path(@organization), class: "text-link" %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
-    <div>
-      <h1>Pending invitations</h1>
-      <p class="mt-2 text-sm leading-6 text-ink-soft">Invitations help officers build the semester roster.</p>
-    </div>
+  <header class="flex flex-wrap items-center justify-between gap-3 page-heading">
+    <h1>Pending invitations</h1>
     <%= link_to "Invite a member", new_organization_invitation_path(@organization), class: "button-primary" %>
   </header>
 
-  <div class="p-5 sm:p-8">
+  <div class="workspace-section">
     <% if @invitations.empty? %>
       <div class="border-y border-rule py-6">
         <p class="font-bold">No invitations yet.</p>

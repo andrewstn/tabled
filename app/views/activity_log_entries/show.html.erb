@@ -5,11 +5,8 @@
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
-    <div>
-      <h1>Log book</h1>
-      <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">A record of important changes across this organization.</p>
-    </div>
+  <header class="flex flex-wrap items-center justify-between gap-3 page-heading">
+    <h1>Log book</h1>
     <div class="text-sm">
       <%= link_to "Back to workspace", organization_path(@organization), class: "text-link" %>
     </div>

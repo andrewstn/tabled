@@ -1,8 +1,8 @@
 <% content_for :title, "Start an organization · Tabled" %>
 
-<div class="paper-panel w-full max-w-2xl p-7 sm:p-10">
-  <h1 class="auth-title">Add an organization</h1>
-  <p class="auth-copy">Enter the name and short description members should see. You’ll start as the organization owner.</p>
+<div class="binder-page workspace-section w-full max-w-2xl">
+  <h1>Add an organization</h1>
+  <p class="auth-copy">You’ll start as the organization owner.</p>
 
   <%= form_with model: @organization, class: "mt-8 space-y-6" do |form| %>
     <%= render "shared/form_errors", record: @organization %>

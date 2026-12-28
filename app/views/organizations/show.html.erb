@@ -70,13 +70,19 @@
         <% end %>
       </div>
       <% if @upcoming_events.any? %>
-        <% @upcoming_events.each do |event| %>
+        <% @upcoming_events.each_with_index do |event, index| %>
+          <% if index == 1 %>
+            <p class="more-dates sm:hidden">Later gatherings</p>
+          <% end %>
           <%= render "events/upcoming", event: event, rsvp: @dashboard_rsvps[event.id] %>
         <% end %>
       <% else %>
-        <div class="mt-4 bg-quiet p-4">
-          <p class="font-bold">No gatherings yet.</p>
-          <p class="mt-1 text-sm text-ink-soft">Check the gatherings page for past meetings.</p>
+        <div class="empty-record">
+          <%= image_tag "meeting-chairs.svg", alt: "", width: 144, height: 100 %>
+          <div>
+            <p class="font-bold">No gatherings yet.</p>
+            <p class="mt-1 text-sm text-ink-soft">Check the gatherings page for past meetings.</p>
+          </div>
         </div>
       <% end %>
     </section>
@@ -89,9 +95,12 @@
       <% if @bulletin_announcement %>
         <%= render "announcements/notice", announcement: @bulletin_announcement %>
       <% else %>
-        <div class="mt-4 bg-quiet p-4">
-          <p class="font-bold">The board is clear.</p>
-          <p class="mt-1 text-sm text-ink-soft">Announcements will be pinned here when officers have something to share.</p>
+        <div class="empty-record">
+          <%= image_tag "bulletin-horn.svg", alt: "", width: 144, height: 100 %>
+          <div>
+            <p class="font-bold">The board is clear.</p>
+            <p class="mt-1 text-sm text-ink-soft">The latest club notice will appear here.</p>
+          </div>
         </div>
       <% end %>
     </section>

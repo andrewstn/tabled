@@ -2,7 +2,6 @@
 
 <article class="binder-page mx-auto w-full max-w-2xl">
   <div class="document-meta">
-    <span>Account settings</span>
     <span>Signed in as <%= current_user.email_address %></span>
   </div>
 
@@ -11,7 +10,7 @@
     <p class="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Update the name, email, and password used across your organizations.</p>
   </header>
 
-  <section class="p-5 sm:p-8">
+  <section class="workspace-section">
     <%= form_with model: @user, url: account_settings_path, method: :patch, class: "space-y-6" do |form| %>
       <%= render "shared/form_errors", record: @user %>
       <div>

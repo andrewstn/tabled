@@ -4,11 +4,9 @@
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span><%= link_to "Bulletin", organization_announcements_path(@organization), class: "text-link" %></span>
-    <span>New announcement</span>
   </div>
-  <div class="p-6 sm:p-9">
+  <div class="workspace-section">
     <h1>Post announcement</h1>
-    <p class="mt-2 text-sm leading-6 text-ink-soft">Write a clear note for the organization bulletin.</p>
     <%= render "form", organization: @organization, announcement: @announcement %>
   </div>
 </section>
