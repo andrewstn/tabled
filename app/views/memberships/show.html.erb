@@ -4,12 +4,11 @@
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span><%= link_to "Member roster", organization_members_path(@organization), class: "text-link" %></span>
-    <span>Current semester · <%= current_semester_label %></span>
   </div>
 
-  <header class="border-b-2 border-ink/20 px-5 py-6 sm:px-8">
-    <h1 class="text-3xl font-semibold"><%= @membership.user.name %></h1>
-    <p class="mt-2 text-sm font-bold text-moss-dark"><%= @membership.role.humanize %> record</p>
+  <header class="page-heading">
+    <h1><%= @membership.user.name %></h1>
+    <p class="mt-2 text-sm font-bold text-ink"><%= @membership.role.humanize %> record</p>
     <p class="mt-3 text-ink-soft">A practical member record for roster, attendance, and participation context.</p>
   </header>
 
@@ -18,16 +17,16 @@
       <h2 id="member-details" class="text-2xl font-semibold">Roster details</h2>
     </div>
     <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
-      <div><dt class="font-bold text-moss-dark">Email</dt><dd class="mt-1"><%= @membership.user.email_address %></dd></div>
-      <div><dt class="font-bold text-moss-dark">Role</dt><dd class="mt-1"><span class="role-tag"><%= @membership.role.humanize %></span></dd></div>
-      <div><dt class="font-bold text-moss-dark">Joined</dt><dd class="mt-1"><%= @membership.created_at.to_date.to_fs(:long) %></dd></div>
-      <div><dt class="font-bold text-moss-dark">Attendance rate</dt><dd class="mt-1"><%= @attendance_summary.attendance_rate_label %></dd></div>
-      <div><dt class="font-bold text-moss-dark">Attended</dt><dd class="mt-1"><%= @attendance_summary.attended_count %> present · <%= @attendance_summary.late_count %> late</dd></div>
-      <div><dt class="font-bold text-moss-dark">Other records</dt><dd class="mt-1"><%= @attendance_summary.excused_count %> excused · <%= @attendance_summary.absent_count %> absent</dd></div>
+      <div><dt class="font-bold text-ink">Email</dt><dd class="mt-1"><%= @membership.user.email_address %></dd></div>
+      <div><dt class="font-bold text-ink">Role</dt><dd class="mt-1"><span class="role-tag"><%= @membership.role.humanize %></span></dd></div>
+      <div><dt class="font-bold text-ink">Joined</dt><dd class="mt-1"><%= @membership.created_at.to_date.to_fs(:long) %></dd></div>
+      <div><dt class="font-bold text-ink">Attendance rate</dt><dd class="mt-1"><%= @attendance_summary.attendance_rate_label %></dd></div>
+      <div><dt class="font-bold text-ink">Attended</dt><dd class="mt-1"><%= @attendance_summary.attended_count %> present · <%= @attendance_summary.late_count %> late</dd></div>
+      <div><dt class="font-bold text-ink">Other records</dt><dd class="mt-1"><%= @attendance_summary.excused_count %> excused · <%= @attendance_summary.absent_count %> absent</dd></div>
     </dl>
 
     <% if @show_private_member_details %>
-      <div class="mt-6 border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm leading-6 text-ink-soft">
+      <div class="mt-6 border-l-4 border-control bg-quiet px-4 py-3 text-sm leading-6 text-ink-soft">
         <p class="font-bold text-ink">Communication preferences</p>
         <p>Announcement emails: <%= @membership.announcement_emails_enabled? ? "On" : "Off" %></p>
         <p>Event reminder emails: <%= @membership.event_reminder_emails_enabled? ? "On" : "Off" %></p>
@@ -44,12 +43,9 @@
         <% @attendance_records.each do |record| %>
           <% rsvp = @rsvps_by_event_id[record.event_id] %>
           <article class="event-row">
-            <time class="event-date" datetime="<%= record.event.starts_at.iso8601 %>">
-              <span class="text-xs font-bold text-moss-dark"><%= record.event.starts_at.strftime("%b") %></span>
-              <span class="font-serif text-2xl font-semibold leading-none"><%= record.event.starts_at.day %></span>
-            </time>
+            <%= render "events/date", event: record.event, past: true %>
             <div class="min-w-0 flex-1">
-              <h3 class="font-semibold"><%= link_to record.event.title, organization_event_path(@organization, record.event), class: "text-link" %></h3>
+              <h3><%= link_to record.event.title, organization_event_path(@organization, record.event), class: "story-link" %></h3>
               <p class="mt-1 text-sm text-ink-soft"><%= event_date_label(record.event.starts_at) %> · RSVP: <%= rsvp&.status&.humanize || "No response" %><% if record.checked_in_at %> · Checked in at <%= record.checked_in_at.strftime("%-I:%M %p") %><% end %></p>
             </div>
             <span class="role-tag"><%= record.status.humanize %></span>
@@ -57,7 +53,7 @@
         <% end %>
       </div>
     <% else %>
-      <p class="mt-5 border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm text-ink-soft">No attendance has been recorded yet.</p>
+      <p class="mt-5 border-l-4 border-control bg-quiet px-4 py-3 text-sm text-ink-soft">No attendance has been recorded yet.</p>
     <% end %>
   </section>
 </article>

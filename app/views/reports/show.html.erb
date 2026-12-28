@@ -4,17 +4,16 @@
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span>Officer records</span>
-    <span>Current semester · <%= current_semester_label %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 border-b-2 border-ink/20 px-5 py-6 sm:px-8">
+  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
     <div>
-      <h1 class="text-3xl font-semibold sm:text-4xl">Semester report</h1>
+      <h1>Semester report</h1>
       <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">A practical record of members, gatherings, and attendance.</p>
     </div>
-    <details class="relative text-sm" aria-label="Export records">
+    <details class="tools text-sm" aria-label="Export records">
       <summary class="button-secondary list-none">Export records</summary>
-      <div class="absolute right-0 z-10 mt-2 w-64 border border-rule bg-sheet p-3 shadow-[2px_3px_0_rgba(93,77,50,0.09)]">
+      <div class="tool-menu">
         <div class="grid gap-2">
           <%= link_to "Download roster CSV", roster_organization_reports_path(@organization, format: :csv), class: "text-link" %>
           <%= link_to "Download participation CSV", participation_organization_reports_path(@organization, format: :csv), class: "text-link" %>
@@ -26,7 +25,7 @@
 
   <% if @report.empty? %>
     <section class="workspace-section">
-      <div class="border-l-4 border-amber bg-amber-pale/35 px-4 py-3">
+      <div class="border-l-4 border-control bg-quiet px-4 py-3">
         <p class="font-bold">No semester record yet.</p>
         <p class="mt-1 text-sm text-ink-soft">Reports will fill in as events, RSVPs, and attendance are recorded.</p>
       </div>
@@ -34,32 +33,32 @@
   <% else %>
     <section class="workspace-section" aria-labelledby="report-summary">
       <div class="workspace-section-heading">
-        <h2 id="report-summary" class="text-2xl font-semibold">Current semester</h2>
+        <h2 id="report-summary">Current semester</h2>
       </div>
 
-      <dl class="mt-5 grid gap-x-8 gap-y-5 border-y border-rule py-5 sm:grid-cols-2 lg:grid-cols-3">
+      <dl class="report-totals lg:grid-cols-3">
         <div>
-          <dt class="text-sm font-bold text-moss-dark">Current members</dt>
-          <dd class="mt-1 font-serif text-3xl font-semibold leading-none"><%= @report.total_members %></dd>
+          <dt class="text-sm font-bold text-ink">Current members</dt>
+          <dd class="report-figure"><%= @report.total_members %></dd>
         </div>
         <div>
-          <dt class="text-sm font-bold text-moss-dark">Gatherings held</dt>
-          <dd class="mt-1 font-serif text-3xl font-semibold leading-none"><%= @report.events_held %></dd>
+          <dt class="text-sm font-bold text-ink">Gatherings held</dt>
+          <dd class="report-figure"><%= @report.events_held %></dd>
         </div>
         <div>
-          <dt class="text-sm font-bold text-moss-dark">Attendance recorded</dt>
-          <dd class="mt-1 font-serif text-3xl font-semibold leading-none"><%= @report.events_with_attendance_recorded %></dd>
+          <dt class="text-sm font-bold text-ink">Attendance recorded</dt>
+          <dd class="report-figure"><%= @report.events_with_attendance_recorded %></dd>
         </div>
         <div>
-          <dt class="text-sm font-bold text-moss-dark">Upcoming gatherings</dt>
-          <dd class="mt-1 font-serif text-3xl font-semibold leading-none"><%= @report.upcoming_events %></dd>
+          <dt class="text-sm font-bold text-ink">Upcoming gatherings</dt>
+          <dd class="report-figure"><%= @report.upcoming_events %></dd>
         </div>
         <div>
-          <dt class="text-sm font-bold text-moss-dark">Published bulletin posts</dt>
-          <dd class="mt-1 font-serif text-3xl font-semibold leading-none"><%= @report.published_announcements %></dd>
+          <dt class="text-sm font-bold text-ink">Published bulletin posts</dt>
+          <dd class="report-figure"><%= @report.published_announcements %></dd>
         </div>
         <div>
-          <dt class="text-sm font-bold text-moss-dark">Open onboarding</dt>
+          <dt class="text-sm font-bold text-ink">Open onboarding</dt>
           <dd class="mt-1 text-sm leading-6"><%= pluralize(@report.pending_invitations, "pending invitation") %> · <%= pluralize(@report.active_recruitment_links, "active recruitment link") %></dd>
         </div>
       </dl>
@@ -67,65 +66,67 @@
 
     <section class="workspace-section" aria-labelledby="attendance-summary">
       <div class="workspace-section-heading">
-        <h2 id="attendance-summary" class="text-2xl font-semibold">Recorded participation</h2>
+        <h2 id="attendance-summary">Recorded participation</h2>
       </div>
 
       <% if @report.events_with_attendance_recorded.positive? %>
-        <dl class="mt-5 grid gap-x-8 gap-y-5 border-y border-rule py-5 sm:grid-cols-4">
+        <dl class="report-totals sm:grid-cols-4">
           <% AttendanceRecord::STATUSES.each do |status| %>
             <div>
-              <dt class="text-sm font-bold text-moss-dark"><%= status.humanize %></dt>
-              <dd class="mt-1 font-serif text-3xl font-semibold leading-none"><%= @report.attendance_count(status) %></dd>
+              <dt class="text-sm font-bold text-ink"><%= status.humanize %></dt>
+              <dd class="report-figure"><%= @report.attendance_count(status) %></dd>
             </div>
           <% end %>
         </dl>
       <% else %>
-        <p class="mt-5 border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm text-ink-soft">No attendance has been recorded yet.</p>
+        <p class="mt-5 border-l-4 border-control bg-quiet px-4 py-3 text-sm text-ink-soft">No attendance has been recorded yet.</p>
       <% end %>
     </section>
 
     <section class="workspace-section" aria-labelledby="member-participation">
       <div class="workspace-section-heading">
-        <h2 id="member-participation" class="text-2xl font-semibold">Participation record</h2>
+        <h2 id="member-participation">Participation record</h2>
       </div>
 
-      <div class="mt-6 overflow-x-auto">
-        <table class="w-full min-w-[56rem] border-collapse text-left text-sm">
+      <div class="mt-4">
+        <table class="record-table">
           <thead>
-            <tr class="border-b-2 border-ink/20 text-xs text-ink-soft">
-              <th scope="col" class="px-3 py-3 font-bold">Member</th>
-              <th scope="col" class="px-3 py-3 font-bold">Role</th>
-              <th scope="col" class="px-3 py-3 font-bold">RSVP attending</th>
-              <th scope="col" class="px-3 py-3 font-bold">Attended</th>
-              <th scope="col" class="px-3 py-3 font-bold">Late</th>
-              <th scope="col" class="px-3 py-3 font-bold">Excused</th>
-              <th scope="col" class="px-3 py-3 font-bold">Absent</th>
-              <th scope="col" class="px-3 py-3 font-bold">Last attended</th>
-              <th scope="col" class="px-3 py-3 font-bold">Attendance rate</th>
+            <tr class="border-b-2 border-ink">
+              <th scope="col">Member</th>
+              <th scope="col">Role</th>
+              <th scope="col">RSVP attending</th>
+              <th scope="col">Attended</th>
+              <th scope="col">Late</th>
+              <th scope="col">Excused</th>
+              <th scope="col">Absent</th>
+              <th scope="col">Last attended</th>
+              <th scope="col">Attendance rate</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-rule/70">
             <% @member_participation_rows.each do |row| %>
               <tr>
-                <th scope="row" class="px-3 py-4">
+                <th scope="row" data-label="Member">
                   <span class="font-bold text-ink"><%= row.user.name %></span>
-                  <span class="mt-1 block text-xs font-normal text-ink-soft"><%= row.user.email_address %></span>
+                  <span class="mt-1 block font-sans text-sm font-normal text-ink-soft"><%= row.user.email_address %></span>
                 </th>
-                <td class="px-3 py-4"><span class="role-tag"><%= row.membership.role.humanize %></span></td>
-                <td class="px-3 py-4"><%= row.rsvp_attending_count %></td>
-                <td class="px-3 py-4"><%= row.attended_count %></td>
-                <td class="px-3 py-4"><%= row.late_count %></td>
-                <td class="px-3 py-4"><%= row.excused_count %></td>
-                <td class="px-3 py-4"><%= row.absent_count %></td>
-                <td class="px-3 py-4 text-ink-soft">
-                  <% if row.last_attended_record %>
-                    <%= row.last_attended_record.event.title %><br>
-                    <span class="text-xs"><%= row.last_attended_record.event.starts_at.to_date.to_fs(:long) %></span>
-                  <% else %>
-                    Not recorded
-                  <% end %>
+                <td data-label="Role"><span class="role-tag"><%= row.membership.role.humanize %></span></td>
+                <td data-label="RSVP attending"><%= row.rsvp_attending_count %></td>
+                <td data-label="Attended"><%= row.attended_count %></td>
+                <td data-label="Late"><%= row.late_count %></td>
+                <td data-label="Excused"><%= row.excused_count %></td>
+                <td data-label="Absent"><%= row.absent_count %></td>
+                <td data-label="Last attended" class="text-ink-soft">
+                  <div>
+                    <% if row.last_attended_record %>
+                      <%= row.last_attended_record.event.title %><br>
+                      <span class="text-xs"><%= row.last_attended_record.event.starts_at.to_date.to_fs(:long) %></span>
+                    <% else %>
+                      Not recorded
+                    <% end %>
+                  </div>
                 </td>
-                <td class="px-3 py-4"><%= row.attendance_rate_label %></td>
+                <td data-label="Attendance rate"><%= row.attendance_rate_label %></td>
               </tr>
             <% end %>
           </tbody>
@@ -136,44 +137,44 @@
 
     <section class="workspace-section" aria-labelledby="event-summary">
       <div class="workspace-section-heading">
-        <h2 id="event-summary" class="text-2xl font-semibold">Held gatherings</h2>
+        <h2 id="event-summary">Held gatherings</h2>
       </div>
 
       <% if @report.event_summaries.any? %>
-        <div class="mt-6 overflow-x-auto">
-          <table class="w-full min-w-[52rem] border-collapse text-left text-sm">
+        <div class="mt-4">
+          <table class="record-table">
             <thead>
-              <tr class="border-b-2 border-ink/20 text-xs text-ink-soft">
-                <th scope="col" class="px-3 py-3 font-bold">Gathering</th>
-                <th scope="col" class="px-3 py-3 font-bold">Date</th>
-                <th scope="col" class="px-3 py-3 font-bold">RSVPs</th>
-                <th scope="col" class="px-3 py-3 font-bold">Present</th>
-                <th scope="col" class="px-3 py-3 font-bold">Late</th>
-                <th scope="col" class="px-3 py-3 font-bold">Excused</th>
-                <th scope="col" class="px-3 py-3 font-bold">Absent</th>
-                <th scope="col" class="px-3 py-3 font-bold">Recorded?</th>
-                <th scope="col" class="px-3 py-3 font-bold">Capacity</th>
+              <tr class="border-b-2 border-ink">
+                <th scope="col">Gathering</th>
+                <th scope="col">Date</th>
+                <th scope="col">RSVPs</th>
+                <th scope="col">Present</th>
+                <th scope="col">Late</th>
+                <th scope="col">Excused</th>
+                <th scope="col">Absent</th>
+                <th scope="col">Recorded?</th>
+                <th scope="col">Capacity</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-rule/70">
               <% @report.event_summaries.each do |row| %>
                 <tr>
-                  <th scope="row" class="px-3 py-4 font-bold text-ink"><%= link_to row.event.title, organization_event_path(@organization, row.event), class: "text-link" %></th>
-                  <td class="px-3 py-4 text-ink-soft"><%= row.event.starts_at.to_date.to_fs(:long) %></td>
-                  <td class="px-3 py-4"><%= row.rsvp_attending_count %></td>
-                  <td class="px-3 py-4"><%= row.present_count %></td>
-                  <td class="px-3 py-4"><%= row.late_count %></td>
-                  <td class="px-3 py-4"><%= row.excused_count %></td>
-                  <td class="px-3 py-4"><%= row.absent_count %></td>
-                  <td class="px-3 py-4"><%= row.attendance_recorded? ? "Yes" : "No" %></td>
-                  <td class="px-3 py-4 text-ink-soft"><%= row.capacity_usage || "No capacity" %></td>
+                  <th scope="row" data-label="Gathering" class="font-bold text-ink"><%= link_to row.event.title, organization_event_path(@organization, row.event), class: "text-link" %></th>
+                  <td data-label="Date" class="text-ink-soft"><%= row.event.starts_at.to_date.to_fs(:long) %></td>
+                  <td data-label="RSVPs"><%= row.rsvp_attending_count %></td>
+                  <td data-label="Present"><%= row.present_count %></td>
+                  <td data-label="Late"><%= row.late_count %></td>
+                  <td data-label="Excused"><%= row.excused_count %></td>
+                  <td data-label="Absent"><%= row.absent_count %></td>
+                  <td data-label="Recorded?"><%= row.attendance_recorded? ? "Yes" : "No" %></td>
+                  <td data-label="Capacity" class="text-ink-soft"><%= row.capacity_usage || "No capacity" %></td>
                 </tr>
               <% end %>
             </tbody>
           </table>
         </div>
       <% else %>
-        <p class="mt-5 border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm text-ink-soft">No past gatherings yet.</p>
+        <p class="mt-5 border-l-4 border-control bg-quiet px-4 py-3 text-sm text-ink-soft">No past gatherings yet.</p>
       <% end %>
     </section>
   <% end %>

@@ -1,0 +1,8 @@
+<article class="notice <%= "pinned" if announcement.pinned? %>">
+  <% if announcement.pinned? %><p class="pin-label">Pinned</p><% end %>
+  <h3><%= link_to announcement.title, organization_announcement_path(@organization, announcement), class: "story-link" %></h3>
+  <p class="mt-2 line-clamp-4 whitespace-pre-line"><%= announcement.body %></p>
+  <p class="byline">
+    <%= announcement.author.name %> · <%= announcement.audience_label %> · <%= announcement.published_at.to_date.to_fs(:long) %>
+  </p>
+</article>

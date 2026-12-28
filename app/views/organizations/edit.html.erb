@@ -6,8 +6,8 @@
     <span>Officer settings</span>
   </div>
 
-  <header class="border-b-2 border-ink/20 px-5 py-6 sm:px-8">
-    <h1 class="mt-2 text-3xl font-semibold">Organization settings</h1>
+  <header class="page-heading">
+    <h1>Organization settings</h1>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">Update the details members see across this organization.</p>
   </header>
 
@@ -41,7 +41,7 @@
         <%= form.text_field :current_semester_label, maxlength: 80, placeholder: current_semester_label, class: "form-input" %>
       </div>
 
-      <div class="border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm leading-6 text-ink-soft">
+      <div class="border-l-4 border-control bg-quiet px-4 py-3 text-sm leading-6 text-ink-soft">
         <p class="font-bold text-ink">Workspace address</p>
         <p class="mt-1"><code><%= @organization.slug %></code></p>
         <p class="mt-1">Visible here but not editable yet, so existing links stay stable.</p>
@@ -57,10 +57,10 @@
   <% if OrganizationPolicy.new(current_user, @organization).transfer_ownership? %>
     <section class="border-t border-rule p-5 sm:p-8" aria-labelledby="administrative-actions">
       <div class="workspace-section-heading">
-        <h2 id="administrative-actions" class="text-2xl font-semibold">Administrative actions</h2>
+        <h2 id="administrative-actions">Administrative actions</h2>
       </div>
 
-      <div class="mt-6 border-l-4 border-amber bg-amber-pale/35 px-4 py-4">
+      <div class="mt-6 border-l-4 border-control bg-quiet px-4 py-4">
         <h3 class="font-bold">Transfer ownership</h3>
         <p class="mt-1 text-sm leading-6 text-ink-soft">Choose another member to make an owner. This does not remove your own owner access.</p>
         <%= form_with url: organization_ownership_transfer_path(@organization), method: :patch, class: "mt-4 flex flex-wrap items-end gap-3" do |form| %>
@@ -72,23 +72,23 @@
         <% end %>
       </div>
 
-      <div class="mt-6 border-l-4 border-brick bg-brick-pale px-4 py-4">
+      <div class="mt-6 border-l-4 border-error bg-error-pale px-4 py-4">
         <% if @organization.archived? %>
           <h3 class="font-bold">Restore organization</h3>
           <p class="mt-1 text-sm leading-6 text-ink-soft">Restoring reopens the workspace for new events, announcements, invitations, and roster imports.</p>
           <%= button_to "Restore organization", organization_archive_path(@organization), method: :delete, class: "button-secondary mt-4" %>
-          <div class="mt-6 border-t border-brick/30 pt-4">
-            <h3 class="font-bold text-brick">Delete organization permanently</h3>
+          <div class="mt-6 border-t border-error/30 pt-4">
+            <h3 class="font-bold text-error">Delete organization permanently</h3>
             <p class="mt-1 text-sm leading-6 text-ink-soft">This erases the organization and its members, gatherings, attendance records, announcements, invitations, recruitment links, reports data, and log book entries. This cannot be undone.</p>
             <%= button_to "Delete organization permanently", organization_path(@organization), method: :delete,
-              class: "mt-4 text-sm font-bold text-brick underline decoration-brick/40 underline-offset-4",
+              class: "mt-4 text-sm font-bold text-error underline decoration-error/40 underline-offset-4",
               form: { data: { turbo_confirm: "Permanently delete #{@organization.name}? This cannot be undone." } } %>
           </div>
         <% else %>
           <h3 class="font-bold">Archive organization</h3>
           <p class="mt-1 text-sm leading-6 text-ink-soft">Archiving keeps the records but closes the workspace for new activity.</p>
           <%= button_to "Archive organization", organization_archive_path(@organization), method: :patch,
-            class: "mt-4 text-sm font-bold text-brick underline decoration-brick/40 underline-offset-4",
+            class: "mt-4 text-sm font-bold text-error underline decoration-error/40 underline-offset-4",
             form: { data: { turbo_confirm: "Archive #{@organization.name}? Records stay available, but new activity will be closed." } } %>
         <% end %>
       </div>

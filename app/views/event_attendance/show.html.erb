@@ -1,24 +1,27 @@
 <% content_for :title, "Attendance · #{@event.title} · Tabled" %>
 
-<article class="binder-page w-full">
+<article class="binder-page attendance-sheet">
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span><%= link_to @event.title, organization_event_path(@organization, @event), class: "text-link" %></span>
-    <span>Attendance sheet</span>
   </div>
 
-  <header class="border-b-2 border-ink/20 px-5 py-6 sm:px-8">
-    <div class="flex flex-wrap items-end justify-between gap-5">
-      <div>
-        <h1 class="text-3xl font-semibold sm:text-4xl">Attendance sheet</h1>
-        <p class="mt-3 max-w-2xl leading-7 text-ink-soft"><%= event_time_label(@event.starts_at) %> · Mark who made it to <strong class="text-ink"><%= @event.title %></strong>. RSVPs show who planned to come; attendance records who was there.</p>
+  <header class="page-heading">
+    <div class="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+      <div class="dated-title">
+        <%= render "events/date", event: @event, past: !@event.upcoming? %>
+        <div>
+          <h1>Attendance sheet</h1>
+          <p class="mt-1 font-serif text-xl font-bold"><%= @event.title %></p>
+          <p class="mt-1 text-ink-soft"><%= @event.starts_at.strftime("%A, %-I:%M %p") %></p>
+        </div>
       </div>
-      <%= link_to "Export attendance CSV", organization_event_attendance_path(@organization, @event, request.query_parameters.merge(format: :csv, page: nil)), class: "button-secondary" %>
+      <%= link_to "Export attendance CSV", organization_event_attendance_path(@organization, @event, request.query_parameters.merge(format: :csv, page: nil)), class: "text-link text-sm" %>
     </div>
   </header>
 
-  <section class="border-b border-rule px-5 py-5 sm:px-8" aria-label="Attendance filters">
-    <%= form_with url: organization_event_attendance_path(@organization, @event), method: :get, class: "grid gap-4 md:grid-cols-[1fr_10rem_10rem_auto] md:items-end" do |form| %>
+  <section class="filter-bar" aria-label="Attendance filters">
+    <%= form_with url: organization_event_attendance_path(@organization, @event), method: :get, class: "sheet-filters" do |form| %>
       <div>
         <%= form.label :q, "Search attendance sheet", class: "form-label" %>
         <%= form.search_field :q, value: @search_query, placeholder: "Name or email", class: "form-input" %>
@@ -40,64 +43,78 @@
 
   <section class="workspace-section" aria-labelledby="attendance-roster">
     <div class="workspace-section-heading">
-      <h2 id="attendance-roster" class="text-2xl font-semibold">Event roster</h2>
+      <h2 id="attendance-roster">Event roster</h2>
+      <p class="mt-1 text-sm text-ink-soft">RSVPs show who planned to come. Attendance records who was there.</p>
     </div>
 
     <% if @event.attendance_records.none? %>
-      <p class="mt-5 border-l-4 border-amber bg-amber-pale/35 px-4 py-3 text-sm text-ink-soft">No attendance has been recorded yet. Use the roster below to mark attendance.</p>
+      <p class="mt-3 border-l-4 border-control bg-quiet px-3 py-2 text-sm text-ink-soft">No attendance has been recorded yet. Use the roster below to mark attendance.</p>
     <% end %>
 
     <% if @memberships.any? %>
-    <div class="mt-6 divide-y divide-rule border-y border-rule">
-      <% @memberships.each do |membership| %>
-        <% rsvp = @rsvps_by_membership_id[membership.id] %>
-        <% attendance = @attendance_by_membership_id[membership.id] %>
-        <%= turbo_frame_tag "attendance-member-#{membership.id}", class: "block scroll-mt-4" do %>
-          <article class="member-row items-start py-4">
-            <div class="min-w-0 flex-1">
-              <h3 class="font-semibold"><%= membership.user.name %></h3>
-              <p class="mt-1 text-xs text-ink-soft"><%= membership.user.email_address %> · <%= membership.role.humanize %></p>
-              <p class="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                <span>RSVP <span class="role-tag ml-1"><%= rsvp&.status&.humanize || "No response" %></span></span>
-                <span>Attendance <span class="role-tag ml-1"><%= attendance&.status&.humanize || "Not marked" %></span></span>
-              </p>
-              <% if attendance&.checked_in_at || attendance&.marked_by %>
-                <p class="mt-2 text-xs text-ink-soft">
-                  <% if attendance&.checked_in_at %>Checked in <%= attendance.checked_in_at.strftime("%-I:%M %p") %><% end %>
-                  <% if attendance&.checked_in_at && attendance&.marked_by %> · <% end %>
-                  <% if attendance&.marked_by %>Marked by <%= attendance.marked_by.name %>, updated <%= attendance.updated_at.strftime("%b %-d at %-I:%M %p") %><% end %>
+      <div>
+        <% @memberships.each do |membership| %>
+          <% rsvp = @rsvps_by_membership_id[membership.id] %>
+          <% attendance = @attendance_by_membership_id[membership.id] %>
+          <%= turbo_frame_tag "attendance-member-#{membership.id}", class: "block scroll-mt-4" do %>
+            <article class="member-row attendance-row">
+              <div class="min-w-0 flex-1">
+                <h3><%= membership.user.name %></h3>
+                <p class="mt-1 text-sm text-ink-soft"><%= membership.user.email_address %> · <%= membership.role.humanize %></p>
+                <p class="statuses">
+                  <span>RSVP <span class="role-tag ml-1"><%= rsvp&.status&.humanize || "No response" %></span></span>
+                  <span>Attendance <span class="role-tag ml-1"><%= attendance&.status&.humanize || "Not marked" %></span></span>
                 </p>
-              <% end %>
-              <% if attendance&.note.present? %><p class="mt-2 text-sm text-ink-soft"><%= attendance.note %></p><% end %>
-            </div>
-            <div class="w-full sm:w-auto sm:max-w-md">
-              <% if turbo_frame_request? && flash[:notice] %><p class="mt-2 text-xs font-bold text-moss-dark"><%= flash[:notice] %></p><% end %>
-              <%= form_with url: organization_event_attendance_record_path(@organization, @event, membership), method: :patch, scope: :attendance_record, class: "mt-3" do |form| %>
-                <% request.query_parameters.slice("q", "rsvp", "attendance", "page").each do |key, value| %>
-                  <%= hidden_field_tag key, value %>
+                <% if attendance&.checked_in_at || attendance&.marked_by %>
+                  <p class="mt-2 text-xs text-ink-soft">
+                    <% if attendance&.checked_in_at %>Checked in <%= attendance.checked_in_at.strftime("%-I:%M %p") %><% end %>
+                    <% if attendance&.checked_in_at && attendance&.marked_by %> · <% end %>
+                    <% if attendance&.marked_by %>Marked by <%= attendance.marked_by.name %>, updated <%= attendance.updated_at.strftime("%b %-d at %-I:%M %p") %><% end %>
+                  </p>
                 <% end %>
-                <%= form.label :note, "Note for #{membership.user.name}", class: "form-label text-xs" %>
-                <%= form.text_field :note, value: attendance&.note, maxlength: 1000, placeholder: "Optional note", class: "form-input text-sm" %>
-                <fieldset class="mt-3">
-                  <legend class="text-xs font-bold text-ink-soft">Mark attendance</legend>
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    <% AttendanceRecord::STATUSES.each do |status| %>
-                      <%= form.button status.humanize, name: "attendance_record[status]", value: status, class: status == attendance&.status ? "button-primary" : "button-secondary" %>
-                    <% end %>
-                  </div>
-                </fieldset>
-              <% end %>
-            </div>
-          </article>
+                <% if attendance&.note.present? %><p class="mt-2 text-sm text-ink-soft"><%= attendance.note %></p><% end %>
+              </div>
+              <div class="marking">
+                <% if turbo_frame_request_id == "attendance-member-#{membership.id}" %>
+                  <% if flash[:notice] %><p role="status" class="mb-2 text-sm font-bold"><%= flash[:notice] %></p><% end %>
+                  <% if flash[:alert] %><p role="alert" class="form-note mb-2"><%= flash[:alert] %></p><% end %>
+                <% end %>
+                <%= form_with url: organization_event_attendance_record_path(@organization, @event, membership), method: :patch, scope: :attendance_record do |form| %>
+                  <% request.query_parameters.slice("q", "rsvp", "attendance", "page").each do |key, value| %>
+                    <%= hidden_field_tag key, value, id: nil %>
+                  <% end %>
+                  <%= form.label :note, "Note for #{membership.user.name}", for: "attendance-note-#{membership.id}", class: "form-label" %>
+                  <%= form.text_field :note, id: "attendance-note-#{membership.id}", value: attendance&.note, maxlength: 1000, placeholder: "Optional note", class: "form-input" %>
+                  <fieldset class="mark-status">
+                    <legend class="text-sm font-bold">Mark attendance</legend>
+                    <div class="mark-options">
+                      <% AttendanceRecord::STATUSES.each do |status| %>
+                        <%= form.button status.humanize, name: "attendance_record[status]", value: status, aria: { pressed: status == attendance&.status }, class: "button-secondary" %>
+                      <% end %>
+                    </div>
+                  </fieldset>
+                <% end %>
+              </div>
+            </article>
+          <% end %>
         <% end %>
-      <% end %>
-    </div>
-    <%= render "shared/pagination", paginator: @paginator %>
+      </div>
+      <%= render "shared/pagination", paginator: @paginator %>
     <% else %>
-      <div class="mt-6 border-l-4 border-amber bg-amber-pale/35 px-4 py-3">
+      <div class="mt-6 border-l-4 border-control bg-quiet px-4 py-3">
         <p class="font-bold">No members match those filters.</p>
         <p class="mt-1 text-sm text-ink-soft">Try another name, email, RSVP, or attendance status.</p>
       </div>
+    <% end %>
+
+    <%# A successful mark can exclude the submitted row from the filtered redirect. %>
+    <% if flash[:notice] && @attendance_filter.present? && turbo_frame_request_id&.match?(/\Aattendance-member-\d+\z/) &&
+          @memberships.none? { |membership| turbo_frame_request_id == "attendance-member-#{membership.id}" } %>
+      <%= turbo_frame_tag turbo_frame_request_id do %>
+        <p class="border-b border-rule bg-quiet px-4 py-5 text-sm" role="status">
+          <strong><%= flash[:notice] %></strong> This member no longer matches the attendance filter.
+        </p>
+      <% end %>
     <% end %>
   </section>
 </article>

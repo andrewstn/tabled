@@ -1,48 +1,41 @@
 <% content_for :title, "Sign in · Tabled" %>
+<%= render "shared/auth_meta", context: nil %>
 
-<section class="auth-sheet">
-  <%= render "shared/auth_meta", context: nil %>
-
-  <div class="md:grid md:grid-cols-[15rem_1fr]">
-    <aside class="auth-note" aria-label="About member access">
-      <p class="font-serif text-2xl font-semibold text-ink">Sign in</p>
-      <p class="mt-3 text-sm leading-6 text-ink-soft">View your roster, gatherings, bulletin posts, and semester records.</p>
-      <ul class="mt-5 space-y-2 border-l-2 border-amber/60 pl-4 text-sm text-ink-soft">
-        <li>Member rosters and roles</li>
-        <li>Gatherings and attendance</li>
-        <li>Bulletin posts and follow-up</li>
-      </ul>
-      <div class="mt-8 border-t border-rule pt-4 text-sm leading-6 text-ink-soft">
-        <p class="font-bold text-ink">New to Tabled?</p>
-        <%= link_to "Create your account →", new_user_path, class: "text-link mt-1 inline-block" %>
-      </div>
-      <% if demo_membership %>
-        <div class="mt-6 border-t border-rule pt-4 text-sm leading-6 text-ink-soft">
-          <p>Explore Buckeye Film Society’s roster, gatherings, and bulletin.</p>
-          <%= button_to "Enter demo workspace", demo_session_path, class: "button-secondary mt-3" %>
-        </div>
-      <% end %>
-    </aside>
-
+<section class="sign-in">
+  <div class="member-access">
     <div class="auth-form">
-      <%= render "shared/auth_heading",
-        title: "Member sign-in",
-        description: "Sign in to view the records your organization keeps in Tabled." %>
-
-      <%= form_with url: session_path, class: "mt-8 max-w-xl space-y-6" do |form| %>
+      <%= render "shared/auth_heading", title: "Member sign-in" %>
+      <%= form_with url: session_path, class: "access-fields" do |form| %>
         <div>
           <%= form.label :email_address, "Member email", class: "form-label" %>
           <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "email", value: params[:email_address], aria: { describedby: "signin-email-hint" }, class: "form-input" %>
-          <p id="signin-email-hint" class="mt-1.5 text-xs text-ink-soft">Use the email your organization knows you by.</p>
+          <p id="signin-email-hint" class="mt-1.5 text-sm">Use the email your organization knows you by.</p>
         </div>
         <div>
           <%= form.label :password, class: "form-label" %>
           <%= form.password_field :password, required: true, autocomplete: "current-password", class: "form-input" %>
         </div>
-        <div class="border-t border-rule pt-5">
-          <%= form.submit "Sign in", class: "button-primary" %>
-        </div>
+        <%= form.submit "Sign in", class: "button-primary" %>
       <% end %>
+      <aside class="account-link" aria-label="About member access">
+        <p>New to Tabled?</p>
+        <%= link_to "Create your account →", new_user_path, class: "text-link" %>
+      </aside>
     </div>
+  </div>
+
+  <div class="fair">
+    <% if (demo = demo_membership) %>
+      <div class="demo-ticket">
+        <svg viewBox="0 0 72 52" width="64" height="48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+          <path d="M5 21h50v26H5zM5 30h50M7 21 4 13 50 2l2 8z"/>
+          <path d="m12 30 6-9m8 9 6-9m8 9 6-9M13 11l7 7m7-10 7 7m6-11 7 7"/>
+          <path stroke="var(--color-ink)" stroke-width="2.5" stroke-linecap="round" d="m59 11 4-6m-1 12 7-2m-6 9 6 2"/>
+        </svg>
+        <strong><%= demo.organization.name %></strong>
+        <%= button_to "Enter demo workspace", demo_session_path, class: "text-link" %>
+      </div>
+    <% end %>
+    <%= image_tag "club-fair.png", width: 1402, height: 1122, alt: "", fetchpriority: "high" %>
   </div>
 </section>

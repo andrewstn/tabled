@@ -4,11 +4,10 @@
   <div class="document-meta">
     <span><%= link_to @organization.name, organization_path(@organization), class: "text-link" %></span>
     <span><%= link_to "Member roster", organization_members_path(@organization), class: "text-link" %></span>
-    <span>Current semester · <%= current_semester_label %></span>
   </div>
 
   <div class="p-6 sm:p-9">
-    <h1 class="text-3xl font-semibold">Invite a member</h1>
+    <h1>Invite a member</h1>
     <p class="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Send an invitation and choose the role they should start with.</p>
 
     <%= form_with model: [ @organization, @invitation ], class: "mt-8 max-w-xl space-y-6" do |form| %>

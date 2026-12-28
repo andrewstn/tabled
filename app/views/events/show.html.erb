@@ -7,11 +7,14 @@
     <span><%= @event.upcoming? ? "Upcoming" : "Past gathering" %></span>
   </div>
 
-  <header class="border-b-2 border-ink/20 px-5 py-6 sm:px-8">
+  <header class="page-heading">
     <div class="flex flex-wrap items-start justify-between gap-5">
-      <div>
-        <h1 class="max-w-4xl text-3xl font-semibold sm:text-4xl"><%= @event.title %></h1>
-        <p class="mt-3 text-sm text-ink-soft"><%= event_date_label(@event.starts_at) %> · Hosted by <%= @event.created_by.name %></p>
+      <div class="dated-title">
+        <%= render "events/date", event: @event, past: !@event.upcoming? %>
+        <div>
+          <h1 class="max-w-4xl text-3xl font-semibold sm:text-4xl"><%= @event.title %></h1>
+          <p class="mt-3 text-sm text-ink-soft"><%= event_date_label(@event.starts_at) %> · Hosted by <%= @event.created_by.name %></p>
+        </div>
       </div>
       <% if @event_policy.update? || @event_policy.destroy? %>
         <div aria-label="Organizer tools">
@@ -20,7 +23,7 @@
             <% if @event_policy.update? %><%= link_to "Edit gathering", edit_organization_event_path(@organization, @event), class: "text-link text-sm font-bold" %><% end %>
             <% if @event_policy.destroy? %>
               <div class="ml-1 border-l border-rule pl-3">
-                <%= button_to "Remove gathering", organization_event_path(@organization, @event), method: :delete, class: "cursor-pointer text-sm font-bold text-brick underline decoration-brick/40 underline-offset-4", form: { data: { turbo_confirm: "Remove #{@event.title} from the calendar?" } } %>
+                <%= button_to "Remove gathering", organization_event_path(@organization, @event), method: :delete, class: "cursor-pointer text-sm font-bold text-error underline decoration-error/40 underline-offset-4", form: { data: { turbo_confirm: "Remove #{@event.title} from the calendar?" } } %>
               </div>
             <% end %>
           </div>
@@ -38,30 +41,30 @@
 
         <dl class="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
           <div>
-            <dt class="text-sm font-bold text-moss-dark">Starts</dt>
+            <dt class="text-sm font-bold text-ink">Starts</dt>
             <dd class="mt-1 leading-6"><time datetime="<%= @event.starts_at.iso8601 %>"><%= event_time_label(@event.starts_at) %></time></dd>
           </div>
           <% if @event.ends_at.present? %>
             <div>
-              <dt class="text-sm font-bold text-moss-dark">Ends</dt>
+              <dt class="text-sm font-bold text-ink">Ends</dt>
               <dd class="mt-1 leading-6"><time datetime="<%= @event.ends_at.iso8601 %>"><%= event_time_label(@event.ends_at) %></time></dd>
             </div>
           <% end %>
           <% if @event.location.present? %>
             <div>
-              <dt class="text-sm font-bold text-moss-dark">Location</dt>
+              <dt class="text-sm font-bold text-ink">Location</dt>
               <dd class="mt-1 leading-6"><%= @event.location %></dd>
             </div>
           <% end %>
           <% if @event.capacity.present? %>
             <div>
-              <dt class="text-sm font-bold text-moss-dark">Capacity</dt>
+              <dt class="text-sm font-bold text-ink">Capacity</dt>
               <dd class="mt-1 leading-6"><%= pluralize(@event.capacity, "spot") %></dd>
             </div>
           <% end %>
           <% if @event.rsvp_deadline.present? %>
             <div>
-              <dt class="text-sm font-bold text-moss-dark">RSVPs close</dt>
+              <dt class="text-sm font-bold text-ink">RSVPs close</dt>
               <dd class="mt-1 leading-6"><time datetime="<%= @event.rsvp_deadline.iso8601 %>"><%= event_time_label(@event.rsvp_deadline) %></time></dd>
             </div>
           <% end %>
@@ -88,7 +91,7 @@
 
         <% rsvps_closed = @event.rsvp_deadline_passed? && !@event_policy.override_rsvp_limits? %>
         <% if rsvps_closed %>
-          <p class="mt-4 font-bold text-brick">RSVPs are closed.</p>
+          <p class="mt-4 font-bold text-error">RSVPs are closed.</p>
         <% else %>
           <%= form_with model: (@rsvp || @event.rsvps.new), url: organization_event_rsvp_path(@organization, @event), method: @rsvp ? :patch : :post, class: "mt-5" do |form| %>
             <fieldset>
@@ -101,7 +104,7 @@
             </fieldset>
           <% end %>
           <% if @event.full? && !@rsvp&.attending? && !@event_policy.override_rsvp_limits? %>
-            <p class="mt-3 text-sm font-bold text-brick">This gathering is full, but you can still answer maybe or not attending.</p>
+            <p class="mt-3 text-sm font-bold text-error">This gathering is full, but you can still answer maybe or not attending.</p>
           <% end %>
         <% end %>
       </section>
@@ -127,7 +130,7 @@
             <%= form.submit "Check in", class: "button-primary" %>
           <% end %>
         <% elsif @event.check_in_state == :closed %>
-          <p class="mt-5 text-sm font-bold text-brick">Check-in has closed for this gathering.</p>
+          <p class="mt-5 text-sm font-bold text-error">Check-in has closed for this gathering.</p>
         <% else %>
           <p class="mt-5 text-sm text-ink-soft"><strong class="text-ink">Check-in not started.</strong> Your organizer will share a code when the gathering begins.</p>
         <% end %>
@@ -140,7 +143,7 @@
         <p class="mt-2 font-serif text-3xl font-semibold leading-none"><%= @event.attending_count %></p>
         <p class="mt-1 text-sm leading-5 text-ink-soft"><%= "member".pluralize(@event.attending_count) %> attending<% if @event.capacity.present? %> of <%= @event.capacity %> spots<% end %></p>
         <% if @event.full? %><p class="form-note mt-4">This gathering is full.</p><% end %>
-        <% if @event.rsvp_deadline_passed? %><p class="mt-4 text-sm font-bold text-brick">RSVPs are closed.</p><% end %>
+        <% if @event.rsvp_deadline_passed? %><p class="mt-4 text-sm font-bold text-error">RSVPs are closed.</p><% end %>
         <% if @event_policy.view_roster? %>
           <div class="mt-5" aria-labelledby="event-roster">
             <h2 id="event-roster" class="text-xl font-semibold">Event roster</h2>
@@ -148,7 +151,7 @@
               <% [["Attending", "attending"], ["Not attending", "not_attending"], ["Maybe", "maybe"]].each do |label, status| %>
                 <% responses = @rsvps_by_status.fetch(status, []) %>
                 <details class="py-3">
-                  <summary id="roster-<%= status %>" class="cursor-pointer list-none text-sm font-bold text-moss-dark underline decoration-moss/30 underline-offset-4 focus:outline-2 focus:outline-moss/50">
+                  <summary id="roster-<%= status %>" class="text-sm font-bold">
                     <%= label %> · <%= pluralize(responses.size, "member") %>
                   </summary>
                   <% if responses.any? %>
@@ -188,7 +191,7 @@
           <h2 id="member-event-status-heading" class="text-xl font-semibold">Your status</h2>
           <dl class="mt-4 space-y-4 text-sm">
             <div>
-              <dt class="font-bold text-moss-dark">RSVP</dt>
+              <dt class="font-bold text-ink">RSVP</dt>
               <% if @rsvp %>
                 <dd class="mt-1"><%= @rsvp.status.humanize %></dd>
               <% else %>
@@ -196,7 +199,7 @@
               <% end %>
             </div>
             <div>
-              <dt class="font-bold text-moss-dark">Attendance</dt>
+              <dt class="font-bold text-ink">Attendance</dt>
               <% if @attendance_record %>
                 <dd class="mt-1"><%= @attendance_record.status.humanize %></dd>
                 <% if @attendance_record.checked_in_at %>
@@ -212,7 +215,7 @@
         <section id="member-check-in-guidance" class="border-t border-rule p-5 sm:p-6" aria-labelledby="member-check-in-guidance-heading">
           <h2 id="member-check-in-guidance-heading" class="text-xl font-semibold">Check-in</h2>
           <% if @attendance_record&.present? || @attendance_record&.late? %>
-            <p class="mt-3 text-sm font-bold text-moss-dark">You’re checked in.</p>
+            <p class="mt-3 text-sm font-bold text-ink">You’re checked in.</p>
           <% elsif @event.check_in_open? %>
             <p class="mt-3 text-sm leading-6 text-ink-soft">Enter the shared code to mark that you’re here.</p>
           <% elsif @event.check_in_state == :closed %>
@@ -248,7 +251,7 @@
           <% end %>
 
           <% if flash[:check_in_code] %>
-            <div class="mt-4 border-2 border-amber bg-amber-pale/45 p-4 text-center">
+            <div class="mt-4 border-2 border-control bg-quiet p-4 text-center">
               <p class="text-xs font-bold uppercase tracking-wide text-ink-soft">Share this code</p>
               <p class="mt-1 font-mono text-3xl font-bold tracking-[0.2em]"><%= flash[:check_in_code] %></p>
               <p class="mt-2 text-xs text-ink-soft">It will not be shown again. Regenerate it if needed.</p>

@@ -6,9 +6,9 @@
     <span><%= link_to "Member roster", organization_members_path(@organization), class: "text-link" %></span>
   </div>
 
-  <header class="flex flex-wrap items-end justify-between gap-5 border-b-2 border-ink/20 px-5 py-6 sm:px-8">
+  <header class="flex flex-wrap items-end justify-between gap-5 page-heading">
     <div>
-      <h1 class="text-3xl font-semibold sm:text-4xl">Recruitment links</h1>
+      <h1>Recruitment links</h1>
       <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">Create a link for fairs, QR codes, or group chats. Anyone with an active link can join as a member.</p>
     </div>
     <%= link_to "Create recruitment link", new_organization_join_link_path(@organization), class: "button-primary" %>
@@ -26,7 +26,7 @@
                 <p class="mt-1 text-sm text-ink-soft"><span class="role-tag"><%= link.status %></span> · Joining as <%= link.role %></p>
               </div>
               <% if link.active? %>
-                <%= button_to "Disable link", organization_join_link_path(@organization, link), method: :delete, class: "text-sm font-bold text-brick underline decoration-brick/40 underline-offset-4", form: { data: { turbo_confirm: "Disable this recruitment link? Students will no longer be able to use it." } } %>
+                <%= button_to "Disable link", organization_join_link_path(@organization, link), method: :delete, class: "text-sm font-bold text-error underline decoration-error/40 underline-offset-4", form: { data: { turbo_confirm: "Disable this recruitment link? Students will no longer be able to use it." } } %>
               <% end %>
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
@@ -44,7 +44,7 @@
         <% end %>
       </div>
     <% else %>
-      <div class="border-l-4 border-amber bg-amber-pale/35 px-4 py-3">
+      <div class="border-l-4 border-control bg-quiet px-4 py-3">
         <p class="font-bold">No recruitment links yet.</p>
         <p class="mt-1 text-sm text-ink-soft">Create one when you are ready to invite new students to join.</p>
       </div>

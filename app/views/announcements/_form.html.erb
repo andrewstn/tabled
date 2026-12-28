@@ -22,7 +22,7 @@
   </div>
 
   <% if @delivery_preview %>
-    <div class="border-l-4 border-moss bg-moss-pale/40 px-4 py-3 text-sm leading-6 text-ink-soft">
+    <div class="border-l-4 border-ink bg-quiet px-4 py-3 text-sm leading-6 text-ink-soft">
       <p class="font-bold text-ink">Delivery preview</p>
       <p class="mt-1">Visible to <%= pluralize(@delivery_preview.visible_count, "member") %>.</p>
       <p>Email will be sent to <%= pluralize(@delivery_preview.email_recipient_count, "member") %> if selected.</p>
@@ -31,7 +31,7 @@
   <% end %>
 
   <div class="flex items-start gap-3">
-    <%= form.check_box :pinned, class: "mt-1 size-4 accent-moss" %>
+    <%= form.check_box :pinned, class: "mt-1" %>
     <div>
       <%= form.label :pinned, "Pin this to the bulletin", class: "font-bold" %>
       <p class="mt-1 text-xs text-ink-soft">Pinned notes stay at the top of the board.</p>
@@ -40,7 +40,7 @@
 
   <% unless announcement.published? %>
     <div class="flex items-start gap-3 border-t border-rule pt-5">
-      <%= check_box_tag :send_email, "1", false, class: "mt-1 size-4 accent-moss" %>
+      <%= check_box_tag :send_email, "1", false, class: "mt-1" %>
       <div>
         <%= label_tag :send_email, "Send by email when published", class: "font-bold" %>
         <p class="mt-1 text-xs text-ink-soft">Recipients follow the audience and communication preferences.</p>

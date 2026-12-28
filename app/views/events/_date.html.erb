@@ -1,0 +1,5 @@
+<time class="event-date <%= "past" if past %>" datetime="<%= event.starts_at.iso8601 %>">
+  <span><%= event.starts_at.strftime("%b") %></span>
+  <strong><%= event.starts_at.strftime("%d") %></strong>
+  <small><%= event.starts_at.year %></small>
+</time>
