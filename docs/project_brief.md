@@ -1,69 +1,32 @@
-# Tabled Project Brief
+# Tabled project brief
 
-Tabled is a production-minded Ruby on Rails application for student organizations and small teams. It helps officers manage the operational work of a semester: members, roles, gatherings, attendance, announcements, reports, and internal records.
+Tabled gives student organizations a shared record of what’s coming up, who took part, and what the next group of officers needs to know.
 
-The app should feel warm, campus-native, practical, and robust—not like a generic SaaS dashboard.
+## Why I built it
 
-## Core idea
+As a student at Ohio State, I saw clubs use GroupMe for everything from picking a meeting time to announcing a last-minute room change. A week later, finding the final plan meant reading back through the whole conversation. At the end of a semester, a new officer might have to do that for months of meetings.
 
-Student organizations need a shared place to manage the real operational work that happens across a semester: members, officers, events, RSVPs, attendance, announcements, and participation history.
+I built Tabled so clubs could keep chatting in GroupMe and give their decisions a permanent home.
 
-## Primary users
+## A listening night at the Ohio Union
 
-- Student organization officers
-- Volunteer coordinators
-- Event leads
-- Project team leads
-- Club members
-- Residence hall committees
+I collect vinyl, so I used a fictional club called **Buckeye Vinyl Society** to show how Tabled works over a semester.
 
-## Product personality
+1. **Before the gathering**, a coordinator schedules a listening night for Stevie Wonder’s *Songs in the Key of Life*. The room holds 30 people. With 23 members planning to attend, the coordinator has a headcount for pizza and seven seats left.
+2. **At the door**, members can check in during a window the organizer opens. An officer can also mark people present on the attendance sheet. A member who walks in without an RSVP still counts toward participation.
+3. **Afterward**, an officer can share listening notes with everyone who attended. If the room changes for the next gathering, the organizer can send that update to everyone who submitted an RSVP for it.
+4. **When officers change**, incoming officers can review the Log Book, check participation in the semester report, and export the records. The outgoing owner can transfer the club to another member.
 
-Tabled should feel like a digital version of:
+## Design choices
 
-- a club office
-- a sign-in sheet
-- a campus bulletin board
-- a well-organized student org binder
+I borrowed the folder tabs from a semester binder and the scarlet and gray palette from Ohio State. The tabs let students switch between clubs. A student might coordinate one club and be a regular member of another, with different permissions in each.
 
-Avoid sterile SaaS styling, AI-style gradients, generic metric cards, and corporate productivity language.
+Gelasio headings and illustrations of folding chairs and a megaphone give the pages the feel of a printed campus handbook.
 
-## Visual direction
+On a laptop, the schedule sits beside the bulletin so members can compare a pinned update with the gathering it concerns. On a phone, an organizer sees unfinished work, such as an unmarked attendance sheet, above the next gathering. Large dates and ruled rows make it easy to scan the schedule between classes.
 
-Use:
+## Try Tabled
 
-- warm neutrals
-- soft paper-like surfaces
-- readable typography
-- tactile buttons
-- calm forms
-- useful empty states
-- understated shadows and borders
-- practical layouts
-- specific campus/org language
+Choose **Enter demo workspace** on the [sign-in page](https://tabled-production.up.railway.app/) to explore **Buckeye Film Society**, the fictional club in the public demo. It’s read-only and requires no account.
 
-Avoid:
-
-- sterile gray/blue SaaS dashboards
-- purple AI glow effects
-- glassmorphism
-- excessive gradients
-- vague “optimize your workflow” copy
-- generic “all-in-one platform” positioning
-
-## Current product shape
-
-- Accounts, sessions, and membership-scoped organization access
-- Owner, officer, coordinator, and member roles
-- Organization dashboards, settings, ownership transfer, archive/restore, and permanent delete for archived workspaces
-- Member roster, member records, invitations, reusable join links, and CSV roster import
-- Gatherings with RSVPs, attendance sheets, self check-in windows, and CSV exports
-- Organization bulletin posts with audience targeting and email delivery records
-- Communication preferences per organization membership
-- Semester reports with roster, participation, and event summary exports
-- Organizer-only Log Book entries for important workspace activity
-- Small and large deterministic seed modes for local demos and UI stress testing
-
-## Current boundaries
-
-Tabled does not currently include production SMTP provider setup, recurring events, QR-code generation, calendar integrations, attachments, charts, XLSX import, read receipts, social profiles, avatars, or public user profile pages.
+[Project overview](../README.md) · [Setup and maintenance](setup.md)
