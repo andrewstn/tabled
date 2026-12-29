@@ -33,6 +33,8 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Upcoming gatherings"
     assert_select "h2", text: "Recent roll call"
     assert_select "h2", text: "Bulletin"
+    assert_select ".gatherings .record-heading h2 + img[alt=''][src*='meeting-chairs']", count: 1
+    assert_select ".bulletin .record-heading h2 + img[alt=''][src*='bulletin-horn']", count: 1
     assert_select "h2", text: "What needs attention"
     assert_select ".member-row .role-tag", count: 2
     assert_select "h3", text: events(:upcoming_film_night).title
@@ -231,6 +233,8 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "p", text: "The board is clear."
+    assert_select ".bulletin .record-heading h2 + img[alt=''][src*='bulletin-horn']", count: 1
+    assert_select ".bulletin .empty-record img", count: 0
   end
 
   test "dashboard shows real attendance follow ups for organizers" do
@@ -286,6 +290,8 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".gatherings p", text: "No upcoming gatherings."
+    assert_select ".gatherings .record-heading h2 + img[alt=''][src*='meeting-chairs']", count: 1
+    assert_select ".gatherings .empty-record img", count: 0
     assert_select "h3", text: "First Friday Film Night", count: 0
   end
 

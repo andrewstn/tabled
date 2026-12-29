@@ -228,10 +228,21 @@
   .overview-columns { @apply mt-6 grid gap-6; }
   .record-heading { @apply flex flex-wrap items-baseline justify-between gap-x-3 border-b-[1.5px] border-ink pb-2; }
   .record-heading h2 { font-size: clamp(1.6rem, 3.1vw, 2.6rem); letter-spacing: -.04em; }
+  .record-heading > img {
+    align-self: center;
+    margin-right: auto;
+    /* Keep the drawing within the title's line height at tablet sizes. */
+    margin-block: -.125rem;
+    width: clamp(2.75rem, 4.5vw, 3.25rem);
+    height: auto;
+  }
+  /* The longer title loses room on small phones and when the columns first split. */
+  @media (width < 24.25rem), (56rem <= width < 62rem) {
+    .gatherings > .record-heading > img { display: none; }
+  }
   .record-link { @apply font-serif text-base font-bold text-accent hover:underline hover:underline-offset-4; }
   .record-section, .attention { @apply border-t border-ink pt-4; }
-  .empty-record { @apply flex items-center gap-4 pt-4; }
-  .empty-record img { @apply h-auto w-16 shrink-0; }
+  .empty-record { @apply pt-4; }
   .follow-up { @apply py-3 leading-6; }
   .record-section + .record-section { @apply mt-6; }
   .record-section h2, .attention h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); }
@@ -313,8 +324,9 @@
     .overview-columns { @apply mt-3 gap-4; }
     .record-heading h2 { font-size: clamp(1.25rem, 6.3vw, 1.65rem); }
     .record-heading { gap: .3rem; }
+    .record-heading > img { width: clamp(2rem, 8.25vw, 2.375rem); }
     .gatherings { display: contents; }
-    .gatherings .empty-record { padding-top: 0; }
+    .gatherings > .empty-record { padding-top: 0; }
     .gatherings .event-row { padding-block: 0; }
     .more-dates { @apply order-1 border-b border-ink pb-2 font-serif text-xl font-bold tracking-tight; }
     .gatherings .event-row ~ .event-row { order: 1; padding-block-start: 1rem; }

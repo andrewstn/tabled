@@ -37,6 +37,7 @@
       <section class="gatherings" data-overview-target="schedule">
         <div class="record-heading">
           <h2>Upcoming gatherings</h2>
+          <%= image_tag "meeting-chairs.svg", alt: "", width: 144, height: 100 %>
           <%= link_to organization_events_path(@organization), class: "record-link" do %>
             See all<span class="sr-only sm:not-sr-only"> gatherings</span> →
           <% end %>
@@ -49,10 +50,7 @@
             <%= render "events/upcoming", event: event, rsvp: @dashboard_rsvps[event.id] %>
           <% end %>
         <% else %>
-          <div class="empty-record">
-            <%= image_tag "meeting-chairs.svg", alt: "", width: 144, height: 100 %>
-            <p class="font-bold">No upcoming gatherings.</p>
-          </div>
+          <p class="empty-record font-bold">No upcoming gatherings.</p>
         <% end %>
       </section>
 
@@ -98,17 +96,15 @@
       <section class="bulletin" data-overview-target="bulletin">
         <div class="record-heading">
           <h2>Bulletin</h2>
+          <%= image_tag "bulletin-horn.svg", alt: "", width: 144, height: 100 %>
           <%= link_to "View all", organization_announcements_path(@organization), class: "record-link" %>
         </div>
         <% if @bulletin_announcement %>
           <%= render "announcements/notice", announcement: @bulletin_announcement %>
         <% else %>
           <div class="empty-record">
-            <%= image_tag "bulletin-horn.svg", alt: "", width: 144, height: 100 %>
-            <div>
-              <p class="font-bold">The board is clear.</p>
-              <p class="mt-1 text-sm text-ink-soft">The latest club notice will appear here.</p>
-            </div>
+            <p class="font-bold">The board is clear.</p>
+            <p class="mt-1 text-sm text-ink-soft">The latest club notice will appear here.</p>
           </div>
         <% end %>
       </section>
