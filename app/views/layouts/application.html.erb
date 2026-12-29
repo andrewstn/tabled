@@ -20,7 +20,7 @@
     <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" type="image/png" sizes="180x180">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= preload_link_tag "gelasio/gelasio.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
@@ -62,9 +62,8 @@
     </header>
 
     <% if public_demo_mode? %>
-      <div class="demo-note">
-        <strong>Public demo mode:</strong>
-        This shared workspace is read-only. Sign up to manage your own organization and roster.
+      <div class="demo-note" id="demo-note">
+        <strong>Public demo mode:</strong> Read-only. Forms are previews.
       </div>
     <% end %>
 
@@ -77,8 +76,8 @@
       </div>
     <% end %>
 
-    <main class="content">
+    <%= tag.main class: "content", data: { controller: ("demo" if public_demo_mode?) } do %>
       <%= yield %>
-    </main>
+    <% end %>
   </body>
 </html>

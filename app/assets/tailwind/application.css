@@ -1,7 +1,22 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: Gelasio;
+  src: url("/gelasio/gelasio.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Gelasio;
+  src: url("/gelasio/gelasio-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme {
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-serif: Gelasio, Georgia, "Times New Roman", serif;
   --font-sans: "Helvetica Neue", Arial, sans-serif;
   --color-paper: #f2f1ee;
   --color-paper-deep: #d6d6d4;
@@ -135,6 +150,13 @@
   .button-primary:disabled, .button-secondary:disabled { @apply cursor-not-allowed border-rule bg-quiet text-ink-soft; }
   .text-link { @apply font-bold text-accent underline underline-offset-4 hover:text-accent-dark; }
   .story-link { @apply text-ink; }
+  .story-link::after {
+    content: "\00a0→" / "";
+    font: 600 .72em var(--font-sans);
+    margin-inline-start: .08em;
+    color: var(--color-accent);
+    vertical-align: .07em;
+  }
   .role-tag { @apply inline-flex shrink-0 items-center text-sm font-semibold text-ink; }
   .member-row, .organization-row { @apply flex min-h-12 items-center justify-between gap-4 border-b border-rule py-2; }
   .organization-row { @apply flex-wrap gap-y-1 py-4; }
@@ -153,9 +175,18 @@
   }
   @media (width < 48rem) {
     .wordmark { font-size: clamp(1.4rem, 7vw, 2.15rem); }
-    .account { @apply flex-wrap justify-end gap-x-3 text-sm; }
-    .account > span { @apply w-full truncate text-right text-xs; max-width: 48vw; }
-    .account a, .account button { @apply min-h-9; }
+    .masthead:has(.account) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0 .8rem;
+      padding-block: .25rem;
+    }
+    .masthead:has(.account) .identity { grid-area: 1 / 1; }
+    .account { @apply contents text-sm; }
+    .account > span { @apply text-xs; grid-area: 2 / 1; }
+    .account a { grid-area: 1 / 2 / 3; }
+    .account form { grid-area: 1 / 3 / 3; }
+    .folders { padding-top: .375rem; }
     .folder-strip { @apply flex-1; }
     .folder-tab { padding-inline: .85rem; font-size: .875rem; }
     .folders .term { max-width: 5rem; padding-inline: .9rem; line-height: 1.1; text-align: center; }
@@ -165,7 +196,7 @@
       .folder-tab span { @apply line-clamp-3; }
       .folder-tab:first-child { width: 44%; }
       .folder-tab:not(:first-child) { text-wrap: balance; }
-      .folder-tab, .term { min-height: 3.2rem; }
+      .folder-tab, .term { min-height: 2.75rem; padding-block: .3rem; }
     }
     @media (width < 23rem) {
       .folder-tab { font-size: .78rem; padding-inline: .6rem; }
@@ -174,7 +205,7 @@
     }
 
     .folders .term { font-size: .85rem; }
-    .demo-note { @apply px-2 text-xs leading-4; }
+    .demo-note { @apply mt-2 px-2 py-1.5 text-xs leading-4; }
     .binder-page { --inset: 0px; }
     .workspace-section { padding-block: 1.25rem; }
     .page-heading { padding-bottom: 1rem; }
@@ -182,7 +213,7 @@
     .illustrated-title { gap: .65rem; }
     .illustrated-title img { height: 2.5rem; }
     .workspace-section > .illustrated-title img { height: 1.8rem; }
-    .content { @apply mt-3; }
+    .sheet:has(.account) .content { @apply mt-2; }
   }
 }
 
@@ -274,10 +305,12 @@
     .attention li { padding-block: .15rem; line-height: 1.35; }
   }
   @media (width < 40rem) {
-    .section-nav { @apply gap-x-3 py-1; }
-    .section-nav a { min-height: 2.5rem; font-size: .95rem; }
+    .club-heading { padding-top: .3rem; }
+    .meeting-note { margin-top: .15rem; line-height: 1.2; }
+    .section-nav { @apply mt-0 gap-x-3; }
+    .section-nav a { font-size: .95rem; }
     .section-nav .role-tag { font-size: .95rem; }
-    .overview-columns { @apply mt-4 gap-4; }
+    .overview-columns { @apply mt-3 gap-4; }
     .record-heading h2 { font-size: clamp(1.25rem, 6.3vw, 1.65rem); }
     .record-heading { gap: .3rem; }
     .gatherings { display: contents; }
@@ -465,5 +498,12 @@
     .tool-menu { position: static; width: 100%; }
     .page-links > * { padding-inline: .5rem; }
     .club-details > div { @apply flex flex-wrap gap-x-3; }
+  }
+}
+
+/* Also mute destructive actions that normally use explicit error colors. */
+@layer utilities {
+  [data-controller~="demo"] form :is(button, input[type=submit]):disabled {
+    @apply cursor-not-allowed text-ink-soft no-underline;
   }
 }

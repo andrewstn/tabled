@@ -47,10 +47,6 @@
       <p class="mt-1 text-sm text-ink-soft">RSVPs show who planned to come. Attendance records who was there.</p>
     </div>
 
-    <% if @event.attendance_records.none? %>
-      <p class="mt-3 text-sm font-semibold text-ink-soft">No attendance has been recorded yet.</p>
-    <% end %>
-
     <% if @memberships.any? %>
       <div>
         <% @memberships.each do |membership| %>

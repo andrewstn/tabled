@@ -105,6 +105,18 @@ The `/up` health check is available for platform probes. Production uses Solid Q
 
 Railway deployment is also supported by the app shape: use the Dockerfile or Rails service, provide production environment variables, attach PostgreSQL, and run the same database and demo tasks described below.
 
+## Self-hosted type
+
+The editorial serif is [Gelasio](https://github.com/SorkinType/Gelasio), distributed under the [SIL Open Font License 1.1](../app/assets/fonts/gelasio/OFL.txt). The normal variable font and bold italic wordmark ship as WOFF2 files in `app/assets/fonts/gelasio`. Propshaft fingerprints them with the stylesheet. No font service or extra production build step is needed.
+
+The sources are the [Google Fonts Gelasio files](https://github.com/google/fonts/tree/main/ofl/gelasio). To reproduce the WOFF2s with FontTools and Brotli in a temporary directory, run the following commands against the downloaded sources. Retain the license when updating the files.
+
+```bash
+fonttools ttLib.woff2 compress 'Gelasio[wght].ttf' -o gelasio.woff2
+fonttools varLib.instancer 'Gelasio-Italic[wght].ttf' wght=700 -o bold-italic.ttf
+fonttools ttLib.woff2 compress bold-italic.ttf -o gelasio-bold-italic.woff2
+```
+
 ## Public demo maintenance
 
 Seed the demo workspace once using the following command.
@@ -115,15 +127,19 @@ bin/rails db:seed
 
 Demo accounts are always read-only, including in local development. Visitors can browse the workspace and sign out. No environment variable is required.
 
-To keep the demo from aging as calendar dates move forward, refresh the public demo workspace periodically:
+For an existing installation, run the following once after deploying the updated seed. Then schedule the same command daily in a Railway cron service using the same release and database as the web service. For example, use `15 0 * * *` for 00:15 UTC with the current Rails time zone. No schedule is installed by this repository.
 
 ```bash
 bin/rails demo:refresh
 ```
 
-This reloads the small demo workspace with current relative dates, including upcoming gatherings, recent past gatherings, RSVP deadlines, announcement timestamps, and Log Book timestamps. It is safe to run repeatedly for the demo workspace.
+Each refresh updates the existing demo records. The film night falls on the first Friday of a month with a full day to RSVP. The camera workshop falls on Saturday and the editing lab on Wednesday. Dates move forward on refresh. The demo club term uses the same calendar as the folder tab. Refreshing also updates notices, RSVPs, example delivery records and activity without sending mail.
 
-On Railway, run `bin/rails demo:refresh` manually after deploys or from a scheduled job if you want the public demo to stay fresh without manual upkeep. Keep `TABLED_SOLID_QUEUE_IN_PUMA=false` or unset until the Solid Queue production tables are prepared.
+Verify through **Enter demo workspace** that there are three upcoming gatherings, one recent unmarked screening, a pinned notice and a current semester label. Check the job logs after the first scheduled run. If the job stops, dates will age normally.
+
+The small seed checks the existing demo owner, membership flags and reserved user emails inside a transaction. A conflicting workspace or account aborts the refresh. Investigate the reported collision before retrying. Never convert a real user or organization into demo data. The separate large seed is for local testing.
+
+Keep `TABLED_SOLID_QUEUE_IN_PUMA=false` or unset until the Solid Queue production tables are prepared.
 
 ## Architecture notes
 

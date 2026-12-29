@@ -9,6 +9,14 @@ class AuthenticationSystemTest < ApplicationSystemTestCase
 
     assert_current_path organization_path(organizations(:film_society))
     assert_selector "h1", text: "Buckeye Film Society"
+
+    click_link "Member roster"
+    assert_button "Filter roster", disabled: false
+    assert_button "Update", disabled: true
+    assert_button "Sign out", disabled: false
+    click_link "Invite member"
+    assert_field "Email address", disabled: false
+    assert_button "Send invitation", disabled: true
   end
 
   test "a member signs in and opens their organizations" do

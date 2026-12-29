@@ -81,7 +81,7 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", organization_communication_preferences_path(organizations(:film_society)), text: "Communication preferences →"
     assert_select "a[href=?]", organization_reports_path(organizations(:film_society)), text: "Semester report"
     assert_select "h2", text: "Semester report"
-    assert_select "p", text: /members · \d+ gathering recorded/
+    assert_select "p", text: /members · \d+ gathering with attendance/
     assert_select "a[href=?]", new_organization_event_path(organizations(:film_society)), count: 0
     assert_select "a[href=?]", new_organization_announcement_path(organizations(:film_society)), count: 0
     assert_select "span", text: "1 draft", count: 0
@@ -100,7 +100,7 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
     get organization_path(organizations(:film_society))
 
     assert_response :success
-    assert_includes response.body, "1 event still needs attendance."
+    assert_includes response.body, "Across all dates, 1 past gathering has no attendance records."
   end
 
   test "owner sees plural attendance follow up copy in semester report card" do
@@ -117,7 +117,7 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
     get organization_path(organizations(:film_society))
 
     assert_response :success
-    assert_includes response.body, "2 events still need attendance."
+    assert_includes response.body, "Across all dates, 2 past gatherings have no attendance records."
   end
 
   test "dashboard member preview paginates member roster" do
@@ -299,7 +299,7 @@ class OrganizationsDashboardTest < ActionDispatch::IntegrationTest
 
     assert_select ".gatherings p", text: "No upcoming gatherings."
     assert_select ".attention p", text: "No missing attendance for gatherings in the last 30 days."
-    assert_select ".club-records p", text: "1 event still needs attendance."
+    assert_select ".club-records p", text: "Across all dates, 1 past gathering has no attendance records."
   end
 
   test "navigation lets a user switch organizations" do
