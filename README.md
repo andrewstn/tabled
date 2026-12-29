@@ -2,7 +2,7 @@
 
 Tabled is a production-minded Ruby on Rails application for student organizations to manage rosters, gatherings, attendance, announcements, reports, and semester records.
 
-It is focused on realistic student organization operations: keeping rosters current, inviting members, recording RSVPs and check-ins, communicating with members, exporting semester records, and giving future officers a readable handoff.
+As a student at Ohio State, I noticed how easily meetings, announcements, and organizational records get buried in group chats. I built Tabled to give student organizations a permanent, structured home.
 
 Production deployment can be found at: <https://tabled-production.up.railway.app/>
 
