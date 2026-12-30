@@ -37,7 +37,7 @@
       </div>
       <div>
         <%= form.label :current_semester_label, "Current semester label", class: "form-label" %>
-        <%= form.text_field :current_semester_label, maxlength: 80, placeholder: current_semester_label, class: "form-input" %>
+        <%= form.text_field :current_semester_label, value: organization_semester_label(@organization, for_form: true), maxlength: 80, placeholder: current_semester_label, class: "form-input" %>
       </div>
 
       <div class="border-l-4 border-control bg-quiet px-4 py-3 text-sm leading-6 text-ink-soft">

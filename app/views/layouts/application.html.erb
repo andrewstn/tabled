@@ -9,6 +9,9 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <% show_folders = authenticated? && current_user.organizations.active.any? %>
+    <%# A Turbo history snapshot can outlive the semester shown in the page. %>
+    <%= turbo_exempts_page_from_cache_tag if show_folders || content_for?(:auth_meta) || current_page?(root_path) %>
     <%= yield :head %>
 
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
@@ -42,7 +45,7 @@
           <%= yield :auth_meta %>
         <% end %>
       </div>
-      <% if authenticated? && current_user.organizations.active.any? %>
+      <% if show_folders %>
         <nav aria-label="Your organizations" class="folders">
           <div class="folder-strip">
             <%= link_to "Your organizations", root_path, aria: { current: ("page" if current_page?(root_path)) }, class: "folder-tab" %>

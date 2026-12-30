@@ -28,14 +28,19 @@ end
 
 def large_demo_organization(name:, slug:, index:, archived: false)
   organization = Organization.find_or_initialize_by(slug: slug)
+  archived_at = 45.days.ago if archived
+  if organization.new_record?
+    organization.current_semester_label = ApplicationController.helpers.current_semester_label(archived_at&.to_date || Date.current)
+  elsif !archived && !organization.archived? && organization.users.exists? && !organization.users.exists?(demo_account: false)
+    organization.current_semester_label = ApplicationController.helpers.current_semester_label
+  end
   organization.update!(
     name: name,
     description: "#{name} keeps its semester roster, gatherings, attendance, and announcements in Tabled.",
     contact_email: "#{slug}@example.com",
     website_url: "https://#{slug}.example.com",
     meeting_note: [ "Student Union room #{200 + index}", "Library collaboration room #{index}", "Campus center table #{index}" ][index % 3],
-    current_semester_label: "Fall 2026",
-    archived_at: archived ? 45.days.ago : nil
+    archived_at: archived_at
   )
   organization
 end

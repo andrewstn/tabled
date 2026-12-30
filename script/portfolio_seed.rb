@@ -179,7 +179,10 @@ class PortfolioSeed
     gatherings!
     bulletin!
     invitations!
-    @founding_entry.update_columns(metadata: { MANIFEST => inventory(@club).transform_keys(&:table_name) })
+    @founding_entry.update_columns(metadata: {
+      MANIFEST => inventory(@club).transform_keys(&:table_name),
+      "seeded_semester_label" => @club.current_semester_label
+    })
   end
 
   def at(offset, hour, minute = 0)

@@ -375,13 +375,15 @@ ApplicationRecord.transaction(requires_new: true) do
     max_uses: nil
   )
 
+  if archived_organization.new_record?
+    archived_organization.current_semester_label = ApplicationController.helpers.current_semester_label(today - 4.months)
+  end
   archived_organization.update!(
     name: "Archived Film Committee",
     description: "A closed demo workspace kept for historical records.",
     contact_email: "archived-film@example.test",
     website_url: "https://archived-film.example.test",
     meeting_note: "Archived after last semester",
-    current_semester_label: ApplicationController.helpers.current_semester_label(today - 4.months),
     archived_at: 30.days.ago
   )
   archived_membership = archived_organization.memberships.find_or_initialize_by(user: demo_users.fetch("demo-owner@example.test"))

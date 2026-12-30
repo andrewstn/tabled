@@ -148,12 +148,13 @@
           <% else %>
             <p class="mt-3 max-w-3xl leading-7 text-ink-soft">This organization does not have a description yet. An owner or officer can add one.</p>
           <% end %>
-          <% if @organization.contact_email.present? || @organization.website_url.present? || @organization.current_semester_label.present? %>
+          <% semester_label = organization_semester_label(@organization) %>
+          <% if @organization.contact_email.present? || @organization.website_url.present? || semester_label.present? %>
             <dl class="club-details">
-              <% if @organization.current_semester_label.present? %>
+              <% if semester_label.present? %>
                 <div>
                   <dt class="font-bold text-ink">Current semester</dt>
-                  <dd><%= @organization.current_semester_label %></dd>
+                  <dd><%= semester_label %></dd>
                 </div>
               <% end %>
               <% if @organization.contact_email.present? %>

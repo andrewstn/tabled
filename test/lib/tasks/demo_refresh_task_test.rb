@@ -29,11 +29,20 @@ class DemoRefreshTaskTest < ActiveSupport::TestCase
   test "refresh rolls the schedule and semester forward without duplicating demo records" do
     organizations(:film_society).update!(slug: "fixture-film-society")
     counts = nil
-    [ "2026-12-31", "2027-01-01", "2027-05-15", "2027-08-01" ].each do |date|
+    {
+      "2026-12-31" => "Fall 2026",
+      "2027-01-01" => "Spring 2027",
+      "2027-05-31" => "Spring 2027",
+      "2027-06-01" => "Summer 2027",
+      "2027-07-31" => "Summer 2027",
+      "2027-08-01" => "Fall 2027"
+    }.each do |date, label|
       travel_to Time.zone.parse("#{date} 23:30") do
         load Rails.root.join("db/seeds/demo.rb")
         club = Organization.find_by!(slug: "buckeye-film-society")
+        assert_equal label, club.current_semester_label
         assert_equal ApplicationController.helpers.current_semester_label, club.current_semester_label
+        assert_equal "Fall 2026", Organization.find_by!(slug: "archived-film-committee").current_semester_label
         assert_equal 3, club.events.upcoming.count
         club.events.upcoming.each do |event|
           assert_operator event.rsvp_deadline, :>, Time.current
