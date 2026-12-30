@@ -39,6 +39,55 @@ class PortfolioSeedTest < ActiveSupport::TestCase
     assert_not replacement.demo_account?
   end
 
+  test "reopening after a transfer or departure keeps the original login without changing permissions" do
+    seed
+    workspace = club
+    original = workspace.memberships.owner.sole
+    founder = original.user
+    successor = workspace.memberships.officer.first
+    assert OwnershipTransfer.new(organization: workspace, target_membership_id: successor.id).transfer
+    assert MembershipRoleUpdater.new(membership: original, role: :member).update
+
+    launcher = PortfolioSeed.new
+    assert_equal founder, launcher.founder_for(workspace)
+    assert_not OrganizationPolicy.new(founder, workspace).manage?
+    # A role-only change leaves the record IDs intact. Refresh must still fail.
+    error = assert_raises(RuntimeError) { launcher.send(:replace!, remove: false, refresh: true, env: {}) }
+    assert_includes error.message, "bin/portfolio reset"
+    assert original.reload.member?
+
+    assert MembershipRemover.new(membership: original).remove
+    assert_equal founder, launcher.founder_for(workspace)
+    assert_not OrganizationPolicy.new(founder, workspace).show?
+    assert_raises(RuntimeError) { launcher.send(:replace!, remove: false, refresh: true, env: {}) }
+    assert_equal successor, workspace.memberships.owner.sole
+    assert_not workspace.memberships.exists?(user: founder)
+  end
+
+  test "reopening rejects invalid ownership, demo accounts and mismatched creation records" do
+    seed
+    workspace = club
+    launcher = PortfolioSeed.new
+    original = workspace.memberships.owner.sole
+    entry = workspace.activity_log_entries.find_by!(action: "organization.created")
+    original.update!(role: :member)
+    assert_raises(RuntimeError) { launcher.founder_for(workspace) }
+    original.update!(role: :owner)
+    original.user.update!(demo_account: true)
+    assert_raises(RuntimeError) { launcher.founder_for(workspace) }
+    original.user.update!(demo_account: false)
+    entry.update!(actor: workspace.memberships.officer.first.user)
+    assert_raises(RuntimeError) { launcher.founder_for(workspace) }
+    entry.update!(actor: original.user, metadata: { PortfolioSeed::MANIFEST => {} })
+    assert_raises(RuntimeError) { launcher.founder_for(workspace) }
+    assert_raises(RuntimeError) { launcher.founder_for(nil) }
+  end
+
+  test "reset cannot begin a backup in the Rails test environment" do
+    error = assert_raises(RuntimeError) { PortfolioSeed.new.reset! { flunk "unexpected backup" } }
+    assert_match(/Rails development/, error.message)
+  end
+
   test "credentials must be local, reserved and usable by normal authentication" do
     [ {}, { "PORTFOLIO_OWNER_EMAIL" => "andrew@osu.edu" }, { "PORTFOLIO_OWNER_PASSWORD" => "short" },
       { "PORTFOLIO_OWNER_PASSWORD" => " " * 20 }, { "PORTFOLIO_OWNER_PASSWORD" => "x" * 73 } ].each do |changes|

@@ -38,6 +38,20 @@ bin/rails seed:large_demo
 
 The large seed creates deterministic fake campus data. It is blocked in production unless `ALLOW_LARGE_DEMO_SEED=true` is set intentionally.
 
+### Local portfolio screenshots
+
+Start local PostgreSQL, then run `bin/portfolio`. On first use choose a password for `andrew.stoneman@example.test`. Open [member sign-in](http://127.0.0.1:3100/session/new) in a private window. No environment exports are needed.
+
+| Command | Effect |
+| --- | --- |
+| `bin/portfolio` | Reopens the verified workspace with your current permissions. If you left the club, signing in will not restore membership. |
+| `bin/portfolio refresh` | Rebuilds generated records in place only if the original account is still an owner and the inventory matches. Even a new log entry can block refresh. |
+| `bin/portfolio reset` | Renames the whole database to a timestamped backup, then creates and launches a clean Buckeye Vinyl Society with the original login as owner. |
+
+Stop the server with Ctrl+C and close other connections before resetting. Run reset as the local PostgreSQL owner of `tabled_portfolio_development`. Save the backup name printed by the launcher. Backups remain on the same PostgreSQL instance and are never pruned automatically.
+
+To return to a backup, close all portfolio sessions and connect to the **local** `postgres` maintenance database using the socket and port printed by the launcher. In a single transaction, rename the current `tabled_portfolio_development` database to an unused name, then rename the saved backup to `tabled_portfolio_development`. If creation of the new database failed and the original name is free, only the second rename is needed. Run `bin/portfolio` to reopen it.
+
 ## Tests and checks
 
 Run the Rails test suite:

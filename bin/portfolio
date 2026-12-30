@@ -2,7 +2,7 @@
 # This executable owns its environment. Never source shell profiles or dotenv
 # files, and never let libpq fall back to a network host.
 Dir.chdir(File.expand_path("..", __dir__))
-abort "Usage: bin/portfolio [refresh]" unless ARGV.empty? || ARGV == [ "refresh" ]
+abort "Usage: bin/portfolio [refresh|reset]" unless ARGV.empty? || ARGV == [ "refresh" ] || ARGV == [ "reset" ]
 if ENV["RAILWAY_PROJECT_ID"] || ENV["RAILWAY_ENVIRONMENT_ID"] ||
     ENV.values_at("RAILS_ENV", "RACK_ENV").compact.any? { |name| name != "development" }
   abort "Portfolio runs only in local Rails development. Open a fresh local terminal."
@@ -15,6 +15,7 @@ ENV.update("RAILS_ENV" => "development", "RACK_ENV" => "development", "TABLED_SO
 
 require_relative "../config/boot"
 require_relative "../script/portfolio_seed"
+require_relative "../script/portfolio_database"
 require "io/console"
 require "pg"
 require "socket"
@@ -38,17 +39,6 @@ def local_socket(hint)
   sockets.first
 end
 
-def create_database
-  PG.connect(dbname: "postgres", host: ENV.fetch("PGHOST"), port: ENV.fetch("PGPORT"), connect_timeout: 3) do |pg|
-    abort "Expected a local PostgreSQL socket." unless pg.exec("SELECT inet_server_addr() IS NULL").getvalue(0, 0) == "t"
-    name = PortfolioSeed::DATABASE
-    unless pg.exec_params("SELECT 1 FROM pg_database WHERE datname = $1", [ name ]).any?
-      puts "Creating #{name}…"
-      pg.exec("CREATE DATABASE #{pg.quote_ident(name)} TEMPLATE template0")
-    end
-  end
-end
-
 def first_seed
   abort "First setup needs an interactive terminal." unless $stdin.tty?
   ENV["PORTFOLIO_OWNER_EMAIL"] = "andrew.stoneman@example.test"
@@ -67,49 +57,73 @@ ensure
   ENV.delete("PORTFOLIO_OWNER_EMAIL")
 end
 
-def prepare_workspace(refresh)
-  seed = PortfolioSeed.new
+def migrate_portfolio(seed)
   ApplicationRecord.connection_pool.with_connection do |connection|
     seed.verify_database!(connection, allow_empty: true)
     ActiveRecord::Migration.verbose = false
     connection.pool.migration_context.migrate
     seed.verify_database!(connection)
+  end
+end
 
-    club = Organization.find_by(slug: PortfolioSeed::SLUG)
-    if club
-      return seed.owner_for(club).email_address unless refresh
-
-      puts "Refreshing Buckeye Vinyl Society…"
-      Rake::Task["seed:portfolio"].invoke("refresh")
+def prepare_workspace(command, database)
+  seed = PortfolioSeed.new
+  if command == "reset"
+    seed.reset! do |oid|
+      database.backup_and_create!(oid)
+      migrate_portfolio(seed)
+    end
+  else
+    migrate_portfolio(seed)
+    if Organization.exists?(slug: PortfolioSeed::SLUG)
+      if command == "refresh"
+        puts "Refreshing Buckeye Vinyl Society…"
+        Rake::Task["seed:portfolio"].invoke("refresh")
+      end
     elsif Organization.exists? || User.exists?
       abort "This database has other records but no portfolio workspace. Refusing to seed it."
     else
       first_seed
     end
-    seed.owner_for(Organization.find_by!(slug: PortfolioSeed::SLUG)).email_address
   end
+
+  club = Organization.find_by!(slug: PortfolioSeed::SLUG)
+  account = seed.founder_for(club)
+  role = club.memberships.find_by(user: account)&.role
+  puts "\nOpen http://127.0.0.1:3100/session/new"
+  puts "Sign in as #{account.email_address} with your local password."
+  if role
+    puts "Select #{club.name} (#{role})."
+  else
+    puts "This account no longer belongs to #{club.name}. Stop the server and run bin/portfolio reset for a clean owner workspace."
+  end
+rescue ActiveRecord::ActiveRecordError => error
+  raise "Could not prepare the portfolio. Check the local schema and PostgreSQL permissions. #{error.message.lines.first}"
 end
 
 begin
   $stdout.sync = true
-  refresh = ARGV.shift == "refresh"
+  command = ARGV.shift
   TCPServer.open("127.0.0.1", ENV.fetch("PORT")) { } # Check before changing any records.
   ENV["PGHOST"], ENV["PGPORT"] = local_socket(socket_hint)
   ENV["DATABASE_URL"] = "postgresql:///#{PortfolioSeed::DATABASE}"
   puts "Local PostgreSQL socket: #{ENV.fetch('PGHOST')}, port #{ENV.fetch('PGPORT')}"
-  create_database
-
-  require_relative "../config/environment"
-  abort "Expected Rails development." unless Rails.env.development?
-  Rails.application.load_tasks
-  email = prepare_workspace(refresh)
+  PortfolioDatabase.open do |database|
+    database.prepare!(reset: command == "reset")
+    require_relative "../config/environment"
+    abort "Expected Rails development." unless Rails.env.development?
+    Rails.application.load_tasks
+    prepare_workspace(command, database)
+  end
   Rake::Task["tailwindcss:build"].invoke
-  puts "\nOpen http://127.0.0.1:3100/session/new"
-  puts "Sign in as #{email} with your local password, then select Buckeye Vinyl Society."
   puts "Press Ctrl+C to stop.\n\n"
   exec "bin/rails", "server", "-b", "127.0.0.1", "-p", ENV.fetch("PORT"), "-P", ENV.fetch("PIDFILE")
 rescue Errno::EADDRINUSE
   abort "Port 3100 is busy. Stop the existing server before running bin/portfolio."
+rescue PG::ConnectionBad
+  abort "Cannot connect to local PostgreSQL. Start PostgreSQL and check the socket and port printed above."
+rescue PG::InsufficientPrivilege
+  abort "Use the local PostgreSQL owner with permission to create databases. Check the backup name above before retrying."
 rescue PG::Error, RuntimeError => error
   abort error.message
 rescue Interrupt

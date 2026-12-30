@@ -33,15 +33,55 @@ class PortfolioSeed
     end
   end
 
-  # Launching an edited workspace is fine. Rebuilding it still requires the
-  # complete inventory check in remove_generated!.
-  def owner_for(club)
-    entry = club.activity_log_entries.find_by(action: "organization.created", subject: club)
-    unless entry&.metadata&.key?(MANIFEST) && entry.actor && !entry.actor.demo_account? &&
-        club.memberships.owner.exists?(user_id: entry.actor_id)
-      raise "Cannot identify the original portfolio owner. Leaving the workspace unchanged."
+  # The sign-in account was the first generated user. Its original ID remains
+  # in the creation record even if it changes roles or leaves the club.
+  def founder_for(club)
+    entry = club&.activity_log_entries&.find_by(action: "organization.created", subject: club)
+    ids = entry.metadata[MANIFEST] if entry&.metadata.is_a?(Hash)
+    unless club&.slug == SLUG && ids.is_a?(Hash) && ids["organizations"] == [ club.id ] &&
+        ids["activity_log_entries"].is_a?(Array) && ids["activity_log_entries"].include?(entry.id) &&
+        ids["users"].is_a?(Array) && ids["users"].first == entry.actor_id && entry.actor && !entry.actor.demo_account?
+      raise "Cannot verify the portfolio creation record and original sign-in. Check the local database or restore a known portfolio backup."
+    end
+    unless club.memberships.owner.joins(:user).exists?(users: { demo_account: false })
+      raise "The portfolio has no valid owner. Check the ownership records before trying again."
     end
     entry.actor
+  end
+
+  def owner_for(club)
+    founder = founder_for(club)
+    unless club.memberships.owner.exists?(user: founder)
+      raise "The original sign-in is no longer an owner. Use bin/portfolio to reopen or bin/portfolio reset to back up and start fresh."
+    end
+    founder
+  end
+
+  # The caller must preserve the verified database and supply a freshly
+  # migrated one. Never run the in-place removal path during a reset.
+  def reset!
+    raise "Portfolio tasks require Rails development." unless Rails.env.development?
+
+    pool = ApplicationRecord.connection_pool
+    oid = pool.with_connection do |connection|
+      verify_database!(connection)
+      use_login!(founder_for(Organization.find_by(slug: SLUG)))
+      connection.select_value("SELECT oid FROM pg_database WHERE datname = current_database()")
+    end
+    pool.disconnect!
+    yield oid
+
+    pool.with_connection do |connection|
+      verify_database!(connection)
+      without_delivery do
+        ApplicationRecord.transaction do
+          if Organization.exists? || User.exists?
+            raise "The replacement database is not empty. Refusing to overwrite it."
+          end
+          populate!
+        end
+      end
+    end
   end
 
   private
@@ -50,9 +90,7 @@ class PortfolioSeed
     without_delivery do
       ApplicationRecord.transaction(requires_new: true) do
         if refresh
-          owner = owner_for(Organization.lock.find_by!(slug: SLUG))
-          owner_email!(owner.email_address)
-          @login = { password_digest: owner.password_digest }
+          use_login!(owner_for(Organization.lock.find_by(slug: SLUG)))
         elsif !remove
           credentials!(env)
         end
@@ -61,11 +99,22 @@ class PortfolioSeed
       end
     end
   rescue ActiveRecord::InvalidForeignKey
-    raise "Portfolio records have other dependents. Nothing was changed."
+    raise "Portfolio records have other dependents. Nothing was changed. Reopen with bin/portfolio or preserve the database with bin/portfolio reset."
+  end
+
+  def use_login!(account)
+    @email = account.email_address
+    unless reserved_email?(@email)
+      raise "Sign in with bin/portfolio and change the original account to a reserved address such as andrew.stoneman@example.test before rebuilding."
+    end
+    @login = { password_digest: account.password_digest }
   end
 
   def credentials!(env)
-    owner_email!(env.fetch("PORTFOLIO_OWNER_EMAIL", ""))
+    @email = env.fetch("PORTFOLIO_OWNER_EMAIL", "").strip.downcase
+    unless reserved_email?(@email)
+      raise "Set PORTFOLIO_OWNER_EMAIL to a reserved address such as andrew.stoneman@example.test."
+    end
     password = env.fetch("PORTFOLIO_OWNER_PASSWORD", "")
     unless self.class.valid_password?(password)
       raise "Set PORTFOLIO_OWNER_PASSWORD to at least 12 characters and at most 72 bytes."
@@ -73,11 +122,8 @@ class PortfolioSeed
     @login = { password: password }
   end
 
-  def owner_email!(email)
-    @email = email.strip.downcase
-    unless @email.match?(URI::MailTo::EMAIL_REGEXP) && @email.match?(/@example\.(com|net|org|test)\z/)
-      raise "Set PORTFOLIO_OWNER_EMAIL to a reserved address such as andrew.stoneman@example.test."
-    end
+  def reserved_email?(email)
+    email.match?(URI::MailTo::EMAIL_REGEXP) && email.match?(/@example\.(com|net|org|test)\z/)
   end
 
   # The seed uses model writes only. Keep even future callback deliveries local
@@ -111,7 +157,7 @@ class PortfolioSeed
     marker = club.activity_log_entries.find_by(action: "organization.created", subject: club)
     ids = inventory(club)
     unless marker && marker.metadata[MANIFEST] == ids.transform_keys(&:table_name)
-      raise "Unrecognized or changed portfolio records. Refusing to replace or remove this workspace."
+      raise "Unrecognized or changed portfolio records. Nothing was removed. Use bin/portfolio to reopen, or bin/portfolio reset to back up a verified workspace and start fresh."
     end
 
     ids.each do |model, row_ids|
